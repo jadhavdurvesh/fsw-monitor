@@ -1,0 +1,83 @@
+name: Build
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed only to attach the zip to a release when you push a tag like v1.0.0
+
+jobs:
+  # ------------------------------------------------------------------
+  # 1. Logic tests (parser, calibration, analysis, sessions) on Linux
+  # ------------------------------------------------------------------
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Generate packets from the real firmware structs
+        working-directory: tests/core
+        run: g++ -std=c++17 mk.cpp -o mk && ./mk
+      - name: Core tests (protocol, calibration, analysis, CSV)
+        working-directory: tests/core
+        run: dotnet run -c Release
+      - name: Session-flow tests (AppState)
+        working-directory: tests/state
+        run: dotnet run -c Release
+
+  # ------------------------------------------------------------------
+  # 2. Windows app (WinUI 3) - the real build
+  # ------------------------------------------------------------------
+  windows-app:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore windows-app/FswMonitor/FswMonitor.csproj -p:Platform=x64
+      - name: Build
+        run: dotnet build windows-app/FswMonitor/FswMonitor.csproj -c Release -p:Platform=x64 --no-restore
+      - name: Publish (ready-to-run folder)
+        run: dotnet publish windows-app/FswMonitor/FswMonitor.csproj -c Release -p:Platform=x64 -r win-x64 --self-contained false -o publish
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path publish\* -DestinationPath FswMonitor-win-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FswMonitor-win-x64
+          path: FswMonitor-win-x64.zip
+      - name: Attach to GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: FswMonitor-win-x64.zip
+
+  # ------------------------------------------------------------------
+  # 3. ESP32 firmware compile check
+  # ------------------------------------------------------------------
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install ESP32 core and libraries
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+          arduino-cli lib install "NimBLE-Arduino" "Adafruit ADXL345" "Adafruit Unified Sensor" "HX711 Arduino Library"
+      - name: Compile FINAL_FSW_BLE
+        run: arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir firmware-build firmware/FINAL_FSW_BLE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_FSW_BLE-firmware
+          path: firmware-build/*.bin
