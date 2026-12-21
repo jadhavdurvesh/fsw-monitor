@@ -1,0 +1,46 @@
+using Color = Windows.UI.Color;
+
+namespace FswMonitor.Core;
+
+/// <summary>One calibrated measurement. NaN = sensor invalid.</summary>
+public sealed class Sample
+{
+    public DateTime Time;
+    public double T;                                   // elapsed seconds since START
+    public double T1 = double.NaN, DT1 = double.NaN, T2 = double.NaN, DT2 = double.NaN;
+    public double Force = double.NaN, X = double.NaN, Y = double.NaN, Z = double.NaN, Vib = double.NaN;
+    public double RawT1 = double.NaN, RawT2 = double.NaN, RawForce = double.NaN;   // before calibration
+    public double Gradient = double.NaN;               // T1 - T2
+    public double Rate1 = double.NaN, Rate2 = double.NaN;  // degC / s
+}
+
+public sealed class ChartSeries
+{
+    public string Name = "";
+    public Color Color;
+    public Func<Sample, double> Selector = _ => double.NaN;
+    public bool Fill;
+}
+
+public sealed class ChannelStats
+{
+    public int N;
+    public double Min = double.NaN, Max = double.NaN, Mean = double.NaN, Rms = double.NaN, Std = double.NaN, PeakAt = double.NaN;
+}
+
+public sealed class StatRow
+{
+    public string Name { get; set; } = "";
+    public string Min { get; set; } = "—";
+    public string Max { get; set; } = "—";
+    public string Mean { get; set; } = "—";
+    public string Rms { get; set; } = "—";
+    public string Std { get; set; } = "—";
+    public string PeakAt { get; set; } = "—";
+}
+
+public sealed class KeyValue
+{
+    public string Key { get; set; } = "";
+    public string Value { get; set; } = "";
+}

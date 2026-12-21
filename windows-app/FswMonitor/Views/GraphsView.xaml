@@ -1,0 +1,82 @@
+<UserControl x:Class="FswMonitor.Views.GraphsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:FswMonitor.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Padding="28,4,28,32" RowSpacing="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Graphs" Style="{StaticResource PageTitle}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <SelectorBar x:Name="WindowBar" SelectionChanged="OnWindowChanged">
+                        <SelectorBarItem Text="30 s" Tag="30" />
+                        <SelectorBarItem Text="2 min" Tag="120" />
+                        <SelectorBarItem Text="10 min" Tag="600" />
+                        <SelectorBarItem Text="All" Tag="0" />
+                    </SelectorBar>
+                    <ToggleButton x:Name="PauseToggle" Content="Pause" CornerRadius="10" Padding="18,8"
+                                  Checked="OnPauseChanged" Unchecked="OnPauseChanged" />
+                </StackPanel>
+            </Grid>
+
+            <InfoBar x:Name="ReviewBar" Grid.Row="1" IsOpen="False" IsClosable="False" Severity="Informational"
+                     Title="Reviewing a saved session" CornerRadius="12">
+                <InfoBar.ActionButton>
+                    <Button Content="Back to live" Click="OnBackToLive" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <Grid Grid.Row="2" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Height="320">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <TextBlock Text="TEMPERATURE (°C)" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+                        <c:LineChart x:Name="ChartTemp" Grid.Row="1" />
+                    </Grid>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Height="320">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <TextBlock Text="TEMPERATURE CHANGE FROM BASELINE (°C)" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+                        <c:LineChart x:Name="ChartDelta" Grid.Row="1" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Grid Grid.Row="3" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Height="320">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <TextBlock Text="FORCE (N)" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+                        <c:LineChart x:Name="ChartForce" Grid.Row="1" />
+                    </Grid>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Height="320">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <TextBlock Text="VIBRATION (m/s²)" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+                        <c:LineChart x:Name="ChartVib" Grid.Row="1" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

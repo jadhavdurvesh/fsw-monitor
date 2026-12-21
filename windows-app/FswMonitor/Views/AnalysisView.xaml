@@ -1,0 +1,159 @@
+<UserControl x:Class="FswMonitor.Views.AnalysisView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:FswMonitor.Controls"
+             xmlns:core="using:FswMonitor.Core">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Padding="28,4,28,32" RowSpacing="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="Analysis" Style="{StaticResource PageTitle}" />
+                <TextBlock x:Name="SourceText" Style="{StaticResource Secondary}" Margin="0,2,0,0" />
+            </StackPanel>
+
+            <InfoBar x:Name="ReviewBar" Grid.Row="1" IsOpen="False" IsClosable="False" Severity="Informational"
+                     Title="Reviewing a saved session" CornerRadius="12">
+                <InfoBar.ActionButton>
+                    <Button Content="Back to live" Click="OnBackToLive" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <!-- summary tiles -->
+            <Grid Grid.Row="2" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="20,14">
+                    <StackPanel><TextBlock Text="DURATION" Style="{StaticResource CardTitle}" />
+                        <TextBlock x:Name="TileDuration" Text="—" FontSize="30" FontWeight="SemiLight" /></StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="20,14">
+                    <StackPanel><TextBlock Text="SAMPLES" Style="{StaticResource CardTitle}" />
+                        <TextBlock x:Name="TileSamples" Text="—" FontSize="30" FontWeight="SemiLight" /></StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="20,14">
+                    <StackPanel><TextBlock Text="SAMPLE RATE" Style="{StaticResource CardTitle}" />
+                        <TextBlock x:Name="TileRate" Text="—" FontSize="30" FontWeight="SemiLight" /></StackPanel>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource CardStyle}" Padding="20,14">
+                    <StackPanel><TextBlock Text="PACKETS LOST" Style="{StaticResource CardTitle}" />
+                        <TextBlock x:Name="TileLost" Text="—" FontSize="30" FontWeight="SemiLight" /></StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- stats table + insights -->
+            <Grid Grid.Row="3" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="380" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="CHANNEL STATISTICS" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.6*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Channel" Style="{StaticResource Secondary}" FontSize="12" />
+                            <TextBlock Grid.Column="1" Text="Min" Style="{StaticResource Secondary}" FontSize="12" />
+                            <TextBlock Grid.Column="2" Text="Max" Style="{StaticResource Secondary}" FontSize="12" />
+                            <TextBlock Grid.Column="3" Text="Mean" Style="{StaticResource Secondary}" FontSize="12" />
+                            <TextBlock Grid.Column="4" Text="RMS" Style="{StaticResource Secondary}" FontSize="12" />
+                            <TextBlock Grid.Column="5" Text="σ" Style="{StaticResource Secondary}" FontSize="12" />
+                            <TextBlock Grid.Column="6" Text="Peak at" Style="{StaticResource Secondary}" FontSize="12" />
+                        </Grid>
+                        <ItemsControl x:Name="StatsList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="core:StatRow">
+                                    <Grid Padding="0,7">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.6*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" />
+                                        <TextBlock Grid.Column="1" Text="{x:Bind Min}" />
+                                        <TextBlock Grid.Column="2" Text="{x:Bind Max}" />
+                                        <TextBlock Grid.Column="3" Text="{x:Bind Mean}" />
+                                        <TextBlock Grid.Column="4" Text="{x:Bind Rms}" />
+                                        <TextBlock Grid.Column="5" Text="{x:Bind Std}" />
+                                        <TextBlock Grid.Column="6" Text="{x:Bind PeakAt}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="INSIGHTS" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+                        <ItemsControl x:Name="InsightsList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="core:KeyValue">
+                                    <Grid Padding="0,7">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Bind Key}" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Column="1" Text="{x:Bind Value}" FontWeight="SemiBold" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- derived charts -->
+            <Grid Grid.Row="4" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource CardStyle}" Height="300">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <TextBlock Text="THERMAL GRADIENT  T1 − T2  (°C)" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+                        <c:LineChart x:Name="ChartGradient" Grid.Row="1" />
+                    </Grid>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Height="300">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <TextBlock Text="HEATING RATE  (°C / s)" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+                        <c:LineChart x:Name="ChartRate" Grid.Row="1" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- alarms -->
+            <Border Grid.Row="5" Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="14">
+                    <Grid>
+                        <TextBlock Text="ALARM LIMITS" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
+                        <ToggleSwitch x:Name="AlarmSwitch" HorizontalAlignment="Right" OnContent="On" OffContent="Off" Toggled="OnAlarmToggled" />
+                    </Grid>
+                    <TextBlock Text="Raise an alert in the activity log when a channel exceeds its limit. 0 = disabled."
+                               Style="{StaticResource Secondary}" FontSize="12" />
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <NumberBox x:Name="LimT1" Header="Max T1 (°C)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="10" ValueChanged="OnLimitChanged" />
+                        <NumberBox x:Name="LimT2" Grid.Column="1" Header="Max T2 (°C)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="10" ValueChanged="OnLimitChanged" />
+                        <NumberBox x:Name="LimForce" Grid.Column="2" Header="Max force (N)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="50" ValueChanged="OnLimitChanged" />
+                        <NumberBox x:Name="LimVib" Grid.Column="3" Header="Max vibration (m/s²)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="1" ValueChanged="OnLimitChanged" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

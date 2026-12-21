@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><UseAppHost>false</UseAppHost><TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><NoWarn>CS8618;CS8625;CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../windows-app/FswMonitor/Core/Protocol.cs" />
+    <Compile Include="../../windows-app/FswMonitor/Core/Analysis.cs" />
+    <Compile Include="../../windows-app/FswMonitor/Core/Calibration.cs" />
+    <Compile Include="../../windows-app/FswMonitor/Core/Storage.cs" />
+    <Compile Include="../../windows-app/FswMonitor/Core/Sample.cs" />
+  </ItemGroup>
+</Project>

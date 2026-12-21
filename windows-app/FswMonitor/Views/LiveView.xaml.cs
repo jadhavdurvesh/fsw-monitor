@@ -1,0 +1,172 @@
+using System.Collections.ObjectModel;
+using FswMonitor.Controls;
+using FswMonitor.Core;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
+using Color = Windows.UI.Color;
+
+namespace FswMonitor.Views;
+
+public sealed partial class LiveView : UserControl
+{
+    readonly AppState S = AppState.I;
+    readonly ObservableCollection<DiscoveredDevice> _devices = new();
+    readonly Dictionary<string, (Border chip, Ellipse dot)> _chips = new();
+
+    public LiveView()
+    {
+        InitializeComponent();
+
+        CardT1.Configure("TEMPERATURE 1", "°C", Ui.Orange, S.Samples,
+            new ChartSeries { Name = "T1", Color = Ui.Orange, Fill = true, Selector = s => s.T1 });
+        CardT2.Configure("TEMPERATURE 2", "°C", Ui.Pink, S.Samples,
+            new ChartSeries { Name = "T2", Color = Ui.Pink, Fill = true, Selector = s => s.T2 });
+        CardForce.Configure("FORCE", "N", Ui.Blue, S.Samples,
+            new ChartSeries { Name = "Force", Color = Ui.Blue, Fill = true, Selector = s => s.Force });
+        CardVib.Configure("VIBRATION", "m/s²", Ui.Purple, S.Samples,
+            new ChartSeries { Name = "Resultant", Color = Ui.Purple, Fill = true, Selector = s => s.Vib });
+
+        Overview.Source = S.Samples;
+        Overview.WindowSeconds = 120;
+        Overview.Unit = "°C";
+        Overview.Series.Add(new ChartSeries { Name = "Temperature 1", Color = Ui.Orange, Fill = true, Selector = s => s.T1 });
+        Overview.Series.Add(new ChartSeries { Name = "Temperature 2", Color = Ui.Pink, Selector = s => s.T2 });
+
+        foreach (var (key, label) in new[] { ("ACC", "ACC"), ("LOAD", "LOAD"), ("T1", "T1"), ("T2", "T2") })
+        {
+            var dot = new Ellipse { Width = 7, Height = 7, Fill = Ui.Brush(Ui.Gray), VerticalAlignment = VerticalAlignment.Center };
+            var chip = new Border
+            {
+                CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 4, 8, 4),
+                Background = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"],
+                Child = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal, Spacing = 5,
+                    Children = { dot, new TextBlock { Text = label, FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold } }
+                }
+            };
+            _chips[key] = (chip, dot);
+            SensorChips.Children.Add(chip);
+        }
+
+        DeviceList.ItemsSource = _devices;
+        EventsList.ItemsSource = S.Events;
+
+        S.SampleAdded += OnSample;
+        S.SessionReset += OnReset;
+        S.StateChanged += RefreshState;
+        S.Ble.ScanningChanged += scanning => DispatcherQueue.TryEnqueue(() => ScanRing.IsActive = scanning);
+        S.Ble.DeviceFound += d => DispatcherQueue.TryEnqueue(() =>
+        {
+            for (int i = 0; i < _devices.Count; i++)
+                if (_devices[i].Address == d.Address) { _devices[i] = d; return; }
+            _devices.Add(d);
+            NoDevices.Visibility = Visibility.Collapsed;
+        });
+        RefreshState();
+    }
+
+    void OnReset()
+    {
+        foreach (var card in new[] { CardT1, CardT2, CardForce, CardVib })
+            card.SetValue("—", " ");
+        Overview.Refresh();
+    }
+
+    void OnSample()
+    {
+        var s = S.Samples[S.Samples.Count - 1];
+        CardT1.SetValue(Ui.F(s.T1), $"Δ {Ui.Signed(s.DT1)} °C  ·  max {Ui.F(S.MaxT1)}");
+        CardT2.SetValue(Ui.F(s.T2), $"Δ {Ui.Signed(s.DT2)} °C  ·  max {Ui.F(S.MaxT2)}");
+        CardForce.SetValue(Ui.F(s.Force), $"max {Ui.F(S.MaxForce)} N");
+        CardVib.SetValue(Ui.F(s.Vib, 2), $"X {Ui.F(s.X, 2)} · Y {Ui.F(s.Y, 2)} · Z {Ui.F(s.Z, 2)}");
+        Overview.Refresh();
+        Subtitle.Text = $"Recording · {Ui.Time(s.T)} · {S.Samples.Count} samples" + (S.LostPackets > 0 ? $" · {S.LostPackets} lost" : "");
+    }
+
+    void RefreshState()
+    {
+        var st = S.Ble.State;
+        bool connected = st == ConnState.Connected;
+        ConnectButton.Visibility = connected ? Visibility.Collapsed : Visibility.Visible;
+        ConnectButton.IsEnabled = st == ConnState.Disconnected;
+        DisconnectButton.Visibility = connected || st == ConnState.Reconnecting ? Visibility.Visible : Visibility.Collapsed;
+
+        PrimaryButton.IsEnabled = connected && !S.Starting;
+        if (S.Running)
+        {
+            PrimaryButton.Content = "Stop";
+            PrimaryButton.Style = null;
+            PrimaryButton.Foreground = Ui.Brush(Ui.Red);
+        }
+        else
+        {
+            PrimaryButton.Content = S.Starting ? "Starting…" : "Start";
+            PrimaryButton.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
+            PrimaryButton.ClearValue(Control.ForegroundProperty);
+        }
+
+        if (!S.Running)
+            Subtitle.Text = st switch
+            {
+                ConnState.Connected => S.Starting ? "Capturing baselines — keep sensors still…" : $"Connected to {S.Ble.DeviceName} · ready",
+                ConnState.Connecting => "Connecting…",
+                ConnState.Reconnecting => "Connection lost — reconnecting…",
+                _ => "Connect to the FSW device to start"
+            };
+
+        // sensor chips
+        byte mask = S.HasStatus ? S.Status.SensorMask : (byte)0;
+        void Chip(string key, byte bit)
+        {
+            bool ok = (mask & bit) != 0;
+            _chips[key].dot.Fill = Ui.Brush(!S.HasStatus ? Ui.Gray : ok ? Ui.Green : Ui.Red);
+        }
+        Chip("ACC", Fsw.BitAccel); Chip("LOAD", Fsw.BitLoad); Chip("T1", Fsw.BitT1); Chip("T2", Fsw.BitT2);
+
+        // banner
+        if (connected && S.HasStatus && S.Status.SensorMask != 0x0F)
+        {
+            var missing = new List<string>();
+            if ((mask & Fsw.BitAccel) == 0) missing.Add("accelerometer");
+            if ((mask & Fsw.BitLoad) == 0) missing.Add("load cell");
+            if ((mask & Fsw.BitT1) == 0) missing.Add("thermocouple 1");
+            if ((mask & Fsw.BitT2) == 0) missing.Add("thermocouple 2");
+            Banner.Severity = InfoBarSeverity.Warning;
+            Banner.Title = "Sensor not ready";
+            Banner.Message = string.Join(", ", missing) + ". The firmware needs all four sensors to start an experiment.";
+            Banner.IsOpen = true;
+        }
+        else if (connected && S.Ble.Mtu > 0 && S.Ble.Mtu < Fsw.MinMtu)
+        {
+            Banner.Severity = InfoBarSeverity.Error;
+            Banner.Title = "Bluetooth packet size too small";
+            Banner.Message = $"Negotiated MTU is {S.Ble.Mtu}; at least {Fsw.MinMtu} is required. Re-connect the device.";
+            Banner.IsOpen = true;
+        }
+        else Banner.IsOpen = false;
+    }
+
+    // ------------------------------------------------------------- handlers
+    void OnFlyoutOpening(object? sender, object e)
+    {
+        _devices.Clear();
+        NoDevices.Visibility = Visibility.Visible;
+        S.Ble.StartScan();
+    }
+
+    void OnFlyoutClosed(object? sender, object e) => S.Ble.StopScan();
+
+    async void OnDeviceClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is not DiscoveredDevice d) return;
+        ConnectButton.Flyout.Hide();
+        await S.Ble.ConnectAsync(d.Address, d.Display);
+    }
+
+    async void OnDisconnect(object sender, RoutedEventArgs e) => await S.Ble.DisconnectAsync();
+
+    async void OnPrimary(object sender, RoutedEventArgs e) => await S.ToggleRunAsync();
+}

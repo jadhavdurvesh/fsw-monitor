@@ -1,0 +1,74 @@
+<UserControl x:Class="FswMonitor.Views.SessionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:FswMonitor.Views">
+    <Grid Padding="28,4,28,32" RowSpacing="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Sessions" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="Each run is saved automatically as a CSV in Documents\FSW Monitor\Sessions" Style="{StaticResource Secondary}" Margin="0,2,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                <ToggleSwitch x:Name="AutoSaveSwitch" Header="Auto-save runs" OnContent="On" OffContent="Off" Toggled="OnAutoSaveToggled" />
+                <Button Content="Open folder" CornerRadius="10" Padding="18,8" Click="OnOpenFolder" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="380" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource CardStyle}" Padding="8">
+                <Grid>
+                    <ListView x:Name="FileList" SelectionMode="Single" SelectionChanged="OnFileSelected">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="local:SessionItem">
+                                <StackPanel Padding="8,8">
+                                    <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{x:Bind Subtitle}" FontSize="12" Style="{StaticResource Secondary}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                    <TextBlock x:Name="EmptyText" Text="No saved sessions yet.&#x0A;Run an experiment and it will appear here."
+                               HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                               Style="{StaticResource Secondary}" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                <Grid>
+                    <StackPanel x:Name="Detail" Spacing="16" Visibility="Collapsed">
+                        <TextBlock x:Name="DetailTitle" FontSize="22" FontWeight="SemiBold" />
+                        <TextBlock x:Name="DetailFile" Style="{StaticResource Secondary}" FontSize="12" />
+                        <ItemsControl x:Name="SummaryList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Text="{x:Bind}" Padding="0,4" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Content="Review in Analysis" Style="{StaticResource AccentButtonStyle}" CornerRadius="10" Padding="20,8" Click="OnReview" />
+                            <Button Content="Save a copy…" CornerRadius="10" Padding="18,8" Click="OnSaveCopy" />
+                            <Button Content="Delete" CornerRadius="10" Padding="18,8" Click="OnDelete" />
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock x:Name="PickText" Text="Select a session" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Style="{StaticResource Secondary}" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
