@@ -8,6 +8,7 @@
 #include "HX711.h"
 #include <math.h>
 #include <NimBLEDevice.h>        // [BLE ADDED] NimBLE-Arduino 2.x
+#include <esp_mac.h>
 #include "fsw_ble_protocol.h"    // [BLE ADDED]
 
 // ==================================================
