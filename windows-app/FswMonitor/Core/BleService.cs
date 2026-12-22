@@ -5,8 +5,6 @@ using Windows.Devices.Bluetooth.GenericAttributeProfile;
 
 namespace FswMonitor.Core;
 
-public enum ConnState { Disconnected, Connecting, Connected, Reconnecting }
-
 public sealed class DiscoveredDevice
 {
     public ulong Address;

@@ -28,7 +28,12 @@
                     <Button x:Name="ConnectButton" Content="Connect" CornerRadius="10" Padding="18,8">
                         <Button.Flyout>
                             <Flyout Placement="BottomEdgeAlignedRight" Opening="OnFlyoutOpening" Closed="OnFlyoutClosed">
-                                <StackPanel Width="330" Spacing="10">
+                                <StackPanel Width="340" Spacing="12">
+                                    <SelectorBar x:Name="LinkBar" SelectionChanged="OnLinkChanged">
+                                        <SelectorBarItem Text="Bluetooth" Tag="ble" />
+                                        <SelectorBarItem Text="WiFi" Tag="wifi" />
+                                    </SelectorBar>
+                                    <StackPanel x:Name="BlePanel" Spacing="10">
                                     <Grid>
                                         <TextBlock Text="Nearby devices" FontWeight="SemiBold" VerticalAlignment="Center" />
                                         <ProgressRing x:Name="ScanRing" Width="18" Height="18" IsActive="False" HorizontalAlignment="Right" />
@@ -53,6 +58,19 @@
                                     </ListView>
                                     <TextBlock x:Name="NoDevices" Text="Looking for FSW-Monitor… make sure the ESP32 is powered and Bluetooth is on."
                                                TextWrapping="Wrap" FontSize="12" Style="{StaticResource Secondary}" />
+                                    </StackPanel>
+
+                                    <StackPanel x:Name="WifiPanel" Spacing="10" Visibility="Collapsed">
+                                        <TextBlock x:Name="WifiStatusText" TextWrapping="Wrap" />
+                                        <TextBlock Text="Put this PC's address in the firmware (SERVER_IP):" FontSize="12"
+                                                   TextWrapping="Wrap" Style="{StaticResource Secondary}" />
+                                        <TextBlock x:Name="WifiIpText" FontFamily="Cascadia Mono, Consolas"
+                                                   IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+                                        <ToggleSwitch x:Name="WifiSwitch" Header="Receive over WiFi" OnContent="On" OffContent="Off"
+                                                      Toggled="OnWifiToggled" />
+                                        <TextBlock Text="The ESP32 and this PC must be on the same WiFi. No separate server is needed, the app receives the data itself."
+                                                   TextWrapping="Wrap" FontSize="12" Style="{StaticResource Secondary}" />
+                                    </StackPanel>
                                 </StackPanel>
                             </Flyout>
                         </Button.Flyout>

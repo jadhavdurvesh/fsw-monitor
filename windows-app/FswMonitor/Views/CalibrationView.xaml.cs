@@ -29,7 +29,7 @@ public sealed partial class CalibrationView : UserControl
         HistoryList.ItemsSource = items;
         NoHistory.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
-        bool connected = S.Ble.State == ConnState.Connected;
+        bool connected = S.IsConnected;
         RunButton.IsEnabled = connected && !S.Starting;
         RunButton.Content = S.Running ? "Stop" : S.Starting ? "Starting…" : "Start";
         Hint.Text = !connected ? "Connect to the device on the Live page first."

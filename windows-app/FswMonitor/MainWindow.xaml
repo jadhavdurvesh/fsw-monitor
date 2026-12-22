@@ -29,8 +29,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!-- Select the initial page in code after InitializeComponent has completed. -->
-                <ListView x:Name="Nav" Margin="12,8,12,0" SelectionMode="Single"
+                <ListView x:Name="Nav" Margin="12,8,12,0" SelectionMode="Single" SelectedIndex="0"
                           SelectionChanged="OnNavChanged" VerticalAlignment="Top">
                     <ListView.ItemContainerStyle>
                         <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">

@@ -21,10 +21,15 @@ If a build error mentions a package version, change the `Version` of `Microsoft.
 
 ## Using it
 1. Flash `firmware/FINAL_FSW_BLE` to the ESP32 (see top-level README).
-2. Open the app > **Live** > **Connect** > pick `FSW-Monitor-XXXX`.
-3. **Start** sends the same READY command as your website (baselines are captured, keep sensors still).
+2. Open the app > **Live** > **Connect**, then choose a tab:
+   - **Bluetooth**: pick `FSW-Monitor-XXXX`.
+   - **WiFi**: nothing to click, the app is already listening on port 5000. Make sure `SERVER_IP` in the firmware is
+     the PC address shown there. No Python server is needed (close it if it is running, it uses the same port).
+3. **Start** sends the same READY command as before (baselines are captured, keep sensors still).
 4. Watch the cards, **Graphs** (hover for values, pause, 30 s / 2 min / 10 min / all), **Analysis**.
 5. **Stop** ends the run; it is saved automatically to `Documents\FSW Monitor\Sessions\*.csv`.
+
+Both connection types give the same data and the same screens. The side bar shows which one is active.
 
 ## Screens
 | Screen | What it does |

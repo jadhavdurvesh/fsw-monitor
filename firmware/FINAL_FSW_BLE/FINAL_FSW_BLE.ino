@@ -7,8 +7,8 @@
 #include <Adafruit_ADXL345_U.h>
 #include "HX711.h"
 #include <math.h>
-#include <NimBLEDevice.h>        // [BLE ADDED] NimBLE-Arduino 2.x
-#include "fsw_ble_protocol.h"    // [BLE ADDED]
+#include <NimBLEDevice.h>        // bluetooth library (NimBLE-Arduino)
+#include "fsw_ble_protocol.h"    // packet formats for bluetooth
 
 // ==================================================
 // 1. WIFI SETTINGS
@@ -125,23 +125,22 @@ float maxTemperatureChange2 = 0;
 unsigned long experimentStartTime = 0;
 
 // ==================================================
-// [BLE ADDED] BLE STATE
+// BLUETOOTH VARIABLES
 // ==================================================
 
-// WiFi / Flask behaviour while a BLE app is connected:
-//   0 = always keep sending to the Flask server (exactly like the original firmware)
-//   1 = AUTO (default): keep sending WiFi data as long as the server answers. If it
-//       does not answer, pause WiFi for WIFI_BACKOFF_MS so the ~2 s HTTP timeout
-//       cannot stall the BLE data, then try again.
-//   2 = never send WiFi while a BLE app is connected
-// With no BLE app connected, WiFi always works exactly as before.
+// what wifi does when the app is connected by bluetooth
+//   0 = always send wifi like the old code
+//   1 = auto: send wifi if the server answers, if it doesnt answer then
+//       stop trying for 30 sec (waiting for the server makes the readings slow)
+//   2 = dont send wifi when the app is connected
+// if no app is connected wifi works the same as before
 #define WIFI_MODE_WITH_BLE 1
 const unsigned long WIFI_BACKOFF_MS = 30000;
 unsigned long wifiBackoffUntil = 0;
 
 volatile bool    bleClientConnected = false;
 volatile uint16_t bleMtu = 23;
-volatile uint8_t bleCommand = 0;          // set by BLE task, handled in loop()
+volatile uint8_t bleCommand = 0;          // set when the app sends a command, loop() runs it
 uint16_t bleSeq = 0;
 uint8_t  bleLastCmd = 0;
 uint8_t  bleLastResult = 0;
@@ -154,7 +153,7 @@ inline bool bleSkipWiFi() {
     if (!bleClientConnected) return false;
     if (WIFI_MODE_WITH_BLE == 0) return false;
     if (WIFI_MODE_WITH_BLE == 2) return true;
-    return (long)(wifiBackoffUntil - millis()) > 0;     // AUTO: skip only during back-off
+    return (long)(wifiBackoffUntil - millis()) > 0;     // auto mode: skip only while waiting
 }
 
 // ==================================================
@@ -340,7 +339,7 @@ int sendHTTPPost(
     const String& payload
 ) {
 
-    if (bleSkipWiFi()) {                 // [BLE ADDED]
+    if (bleSkipWiFi()) {                 // wifi is paused
         return -3;
     }
 
@@ -529,7 +528,7 @@ bool sendSensorData(
 
 String getServerCommand() {
 
-    if (bleSkipWiFi()) {                 // [BLE ADDED]
+    if (bleSkipWiFi()) {                 // wifi is paused
         return "";
     }
 
@@ -1038,7 +1037,7 @@ void checkServerCommand() {
 }
 
 // ==================================================
-// [BLE ADDED] BLE TELEMETRY + COMMANDS
+// BLUETOOTH - SEND READINGS TO THE APP AND GET COMMANDS
 // ==================================================
 
 class FswServerCallbacks : public NimBLEServerCallbacks {
@@ -1050,7 +1049,7 @@ class FswServerCallbacks : public NimBLEServerCallbacks {
 
         bleClientConnected = true;
 
-        // 15-30 ms connection interval
+        // faster connection (15-30 ms)
         server->updateConnParams(
             info.getConnHandle(), 12, 24, 0, 400
         );
@@ -1091,7 +1090,7 @@ class FswControlCallbacks : public NimBLECharacteristicCallbacks {
         NimBLEAttValue value = characteristic->getValue();
 
         if (value.size() >= 1) {
-            // Handled in loop(): captureBaseline() blocks for seconds
+            // dont run it here, captureBaseline() takes a few seconds so loop() does it
             bleCommand = value.data()[0];
         }
     }
@@ -1136,7 +1135,7 @@ void bleSendSample(
     float vibration
 ) {
 
-    // Packet is 44 bytes: needs ATT MTU >= 47 (app requests 247)
+    // packet is 44 bytes so the mtu has to be at least 47
     if (!bleClientConnected || bleMtu < 47) {
         return;
     }
@@ -1200,7 +1199,7 @@ void setupBLE() {
 
     service->start();
 
-    bleNotifyStatus();      // seed the READ value
+    bleNotifyStatus();      // first status value
 
     NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
     adv->addServiceUUID(FSW_SVC_UUID);
@@ -1212,8 +1211,8 @@ void setupBLE() {
     Serial.println(name);
 }
 
-// Called from loop(): runs commands received over BLE using the
-// same functions as the serial monitor and the website.
+// called from loop(), runs the command that came from the app
+// (same functions as the serial monitor uses)
 void processBLECommand() {
 
     uint8_t command = bleCommand;
@@ -1425,7 +1424,7 @@ void readAllSensors() {
 
     Serial.println("--------------------------------");
 
-    // [BLE ADDED] TRANSMIT TO BLE APP
+    // send to the app (bluetooth)
     bleSendSample(
         elapsedTime,
         temperature1,
@@ -1453,7 +1452,7 @@ void readAllSensors() {
         vibration
     );
 
-    // [BLE ADDED] server unreachable while a BLE app is connected -> back off
+    // server didnt answer and app is connected, so wait before trying wifi again
     if (!success && bleClientConnected && !bleSkipWiFi()) {
         wifiBackoffUntil = millis() + WIFI_BACKOFF_MS;
     }
@@ -1500,7 +1499,7 @@ void setup() {
     // Initialize sensors
     initializeSensors();
 
-    setupBLE();                          // [BLE ADDED]
+    setupBLE();                          // start bluetooth
 
     Serial.println("\nSYSTEM INITIALIZATION COMPLETED");
 
@@ -1526,7 +1525,7 @@ void loop() {
     // Website commands
     checkServerCommand();
 
-    // BLE app commands + status   [BLE ADDED]
+    // commands from the app + send status
     processBLECommand();
 
     if (!measurementRunning) {

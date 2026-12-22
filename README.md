@@ -21,12 +21,28 @@ Tag a release to publish the zip on the Releases page: `git tag v1.0.0 && git pu
 Arduino IDE, install library **NimBLE-Arduino (2.x)** plus ADXL345 / Unified Sensor / HX711, open
 `firmware/FINAL_FSW_BLE/FINAL_FSW_BLE.ino`, upload. Serial Monitor @115200 should show `BLE advertising as: FSW-Monitor-XXXX`.
 
-## WiFi / Flask still works
-The firmware is your original `FINAL_FSW.ino` with a BLE layer added (one original line changed). WiFi and the Flask
-server work exactly as before. With a BLE app connected they run **at the same time**: the ESP32 keeps posting to
-the server while the answer comes back, and if the server is not running it pauses WiFi for 30 s so Bluetooth data is
-never stalled. Change `WIFI_MODE_WITH_BLE` at the top of the BLE section: `0` always send WiFi (original behaviour),
-`1` auto (default), `2` never send WiFi while the app is connected.
+## Two ways to connect (same screens, same data)
+The ESP32 sends the same readings two ways and the app can receive either one:
+
+| | Bluetooth | WiFi |
+|---|---|---|
+| How | Connect > Bluetooth > pick `FSW-Monitor-XXXX` | Connect > WiFi (the app listens by itself) |
+| Needs | PC Bluetooth, within about 10 m | ESP32 and PC on the same WiFi |
+| Start / Stop | instant | picked up on the next poll (up to 0.5 s) |
+
+**You do NOT need to start a separate server.** The app has the server built in: it listens on port 5000 and
+understands the same three messages the ESP32 already sends (`/api/data`, `/api/event`, `/api/command`), so the
+firmware does not change. `esp32_web_server.py` is no longer needed. Do not run it at the same time as the app
+(both want port 5000).
+
+WiFi setup, once:
+1. Open the app > Connect > WiFi. It shows this PC's address, for example `192.168.1.20`.
+2. In the firmware set `SERVER_IP` to that address (`SERVER_PORT` stays 5000), upload.
+3. The first time, Windows asks to allow the app through the firewall: click Allow (private networks).
+
+If both are connected the app uses one at a time (the one you connected last) so readings are never counted twice.
+The firmware keeps sending WiFi even while Bluetooth is connected (`WIFI_MODE_WITH_BLE`: 0 always, 1 auto = default,
+2 never). In auto mode it pauses WiFi for 30 s if the server does not answer, so Bluetooth is never slowed down.
 
 ## Push to GitHub
 ```

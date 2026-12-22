@@ -9,5 +9,7 @@
     <Compile Include="../../windows-app/FswMonitor/Core/Calibration.cs" />
     <Compile Include="../../windows-app/FswMonitor/Core/Storage.cs" />
     <Compile Include="../../windows-app/FswMonitor/Core/Sample.cs" />
+    <Compile Include="../../windows-app/FswMonitor/Core/Link.cs" />
+    <Compile Include="../../windows-app/FswMonitor/Core/WifiService.cs" />
   </ItemGroup>
 </Project>

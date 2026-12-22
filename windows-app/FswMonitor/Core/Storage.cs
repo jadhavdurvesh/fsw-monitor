@@ -35,6 +35,8 @@ public sealed class AppSettings
 {
     public bool AutoSave { get; set; } = true;
     public bool AlarmsEnabled { get; set; } = true;
+    public bool WifiEnabled { get; set; } = true;   // built-in WiFi receiver
+    public int WifiPort { get; set; } = 5000;
     public double MaxT1 { get; set; }      // 0 = off
     public double MaxT2 { get; set; }
     public double MaxForce { get; set; }

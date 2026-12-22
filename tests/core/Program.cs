@@ -59,5 +59,70 @@ Check("CSV NaN round-trips", double.IsNaN(back[3].T2));
 Check("CSV derived recomputed", Near(back[8].Gradient, double.NaN) || double.IsNaN(back[8].Gradient));
 File.Delete(path);
 
+
+// ---- tiny HTTP client that behaves like the ESP32's HTTPClient
+async Task<(int code, string body)> Http(int port, string method, string path, string? body = null, bool split = false)
+{
+    using var c = new System.Net.Sockets.TcpClient();
+    await c.ConnectAsync("127.0.0.1", port);
+    var s = c.GetStream();
+    var payload = System.Text.Encoding.UTF8.GetBytes(body ?? "");
+    var head = System.Text.Encoding.ASCII.GetBytes($"{method} {path} HTTP/1.1\r\nHost: pc\r\nContent-Type: application/json\r\nContent-Length: {payload.Length}\r\n\r\n");
+    await s.WriteAsync(head);
+    if (split) await Task.Delay(80);          // header and body arrive in separate packets
+    if (payload.Length > 0) await s.WriteAsync(payload);
+    var ms = new MemoryStream();
+    await s.CopyToAsync(ms);                  // server closes the connection after replying
+    var text = System.Text.Encoding.UTF8.GetString(ms.ToArray());
+    int code = int.Parse(text.Split(' ')[1]);
+    int i = text.IndexOf("\r\n\r\n");
+    return (code, i >= 0 ? text.Substring(i + 4) : "");
+}
+
+// ================= WiFi receiver (replaces the Flask server) =================
+var wifi = new WifiService();
+var got = new List<RawTelemetry>(); var stat = new List<DeviceStatus>(); var conn = new List<ConnState>();
+wifi.Telemetry += r => got.Add(r); wifi.StatusUpdated += s => stat.Add(s); wifi.ConnectionChanged += (s, m) => conn.Add(s);
+Check("wifi starts", wifi.Start(5058) && wifi.Listening);
+var second = new WifiService();
+Check("port in use is reported", !second.Start(5058) && second.LastError.Contains("5058"));
+
+var (c0, b0) = await Http(5058, "GET", "/");
+Check("GET / answers", c0 == 200 && b0.Contains("FSW Monitor"));
+Check("unknown path 404", (await Http(5058, "GET", "/nope")).code == 404);
+Check("not connected before ESP32 talks", wifi.State == ConnState.Disconnected);
+
+var (c1, b1) = await Http(5058, "GET", "/api/command");
+Check("command NONE when nothing queued", c1 == 200 && b1 == "NONE");
+Check("first poll marks ESP32 connected", wifi.State == ConnState.Connected && conn.Contains(ConnState.Connected));
+Check("SendAsync(READY) accepted", await wifi.SendAsync(Fsw.CmdReady));
+Check("ESP32 receives READY", (await Http(5058, "GET", "/api/command")).body == "READY");
+Check("command is delivered once", (await Http(5058, "GET", "/api/command")).body == "NONE");
+await wifi.SendAsync(Fsw.CmdStop);
+Check("ESP32 receives STOP", (await Http(5058, "GET", "/api/command")).body == "STOP");
+Check("unsupported command rejected", !await wifi.SendAsync(Fsw.CmdStatus));
+
+Check("event started", (await Http(5058, "POST", "/api/event", "{\"event\":\"started\"}")).code == 200 && stat.Last().Running == 1);
+Check("bad event 400", (await Http(5058, "POST", "/api/event", "{\"event\":\"banana\"}")).code == 400);
+
+// the exact kind of JSON the firmware builds (NaN channels are sent as null)
+const string sample = "{\"elapsed_ms\":1500,\"temperature1_C\":412.25,\"temp1_change_C\":18.5,\"temperature2_C\":null,\"temp2_change_C\":null," +
+    "\"force_N\":1234.5,\"x_ms2\":0.25,\"y_ms2\":0.5,\"z_ms2\":0.75,\"vibration_resultant_ms2\":1.0}";
+int before = got.Count;
+Check("data accepted", (await Http(5058, "POST", "/api/data", sample)).code == 200 && got.Count == before + 1);
+var w = got.Last();
+Check("data values", w.ElapsedMs == 1500 && Near(w.T1, 412.25) && Near(w.DT1, 18.5) && Near(w.Force, 1234.5) && Near(w.Vib, 1.0));
+Check("null -> NaN", float.IsNaN(w.T2) && float.IsNaN(w.DT2));
+Check("sensor mask inferred (acc+load+T1, no T2)", stat.Last().SensorMask == (Fsw.BitAccel | Fsw.BitLoad | Fsw.BitT1), $"got 0x{stat.Last().SensorMask:X}");
+Check("sequence increments", (await Http(5058, "POST", "/api/data", sample)).code == 200 && got.Last().Seq == got[got.Count - 2].Seq + 1);
+Check("header/body in separate packets", (await Http(5058, "POST", "/api/data", sample, split: true)).code == 200);
+Check("bad JSON rejected", (await Http(5058, "POST", "/api/data", "{not json")).code == 400);
+Check("event stopped", (await Http(5058, "POST", "/api/event", "{\"event\":\"stopped\"}")).code == 200 && stat.Last().Running == 0);
+
+await Task.Delay(7500);
+Check("link drops after 6 s of silence", wifi.State == ConnState.Disconnected && conn.Last() == ConnState.Disconnected);
+wifi.Stop();
+Check("stop closes receiver", !wifi.Listening);
+
 Console.WriteLine(fail == 0 ? "\nALL TESTS PASSED" : $"\n{fail} FAILED");
 return fail;

@@ -88,11 +88,12 @@ public sealed partial class LiveView : UserControl
 
     void RefreshState()
     {
-        var st = S.Ble.State;
+        var st = S.LinkState;
         bool connected = st == ConnState.Connected;
         ConnectButton.Visibility = connected ? Visibility.Collapsed : Visibility.Visible;
         ConnectButton.IsEnabled = st == ConnState.Disconnected;
         DisconnectButton.Visibility = connected || st == ConnState.Reconnecting ? Visibility.Visible : Visibility.Collapsed;
+        RefreshWifiPanel();
 
         PrimaryButton.IsEnabled = connected && !S.Starting;
         if (S.Running)
@@ -111,10 +112,10 @@ public sealed partial class LiveView : UserControl
         if (!S.Running)
             Subtitle.Text = st switch
             {
-                ConnState.Connected => S.Starting ? "Capturing baselines — keep sensors still…" : $"Connected to {S.Ble.DeviceName} · ready",
+                ConnState.Connected => S.Starting ? "Capturing baselines — keep sensors still…" : $"Connected over {S.TransportLabel} to {S.LinkName} · ready",
                 ConnState.Connecting => "Connecting…",
                 ConnState.Reconnecting => "Connection lost — reconnecting…",
-                _ => "Connect to the FSW device to start"
+                _ => S.Wifi.Listening ? "Connect over Bluetooth, or switch the ESP32 on (WiFi receiver is listening)" : "Connect to the FSW device to start"
             };
 
         // sensor chips
@@ -139,7 +140,7 @@ public sealed partial class LiveView : UserControl
             Banner.Message = string.Join(", ", missing) + ". The firmware needs all four sensors to start an experiment.";
             Banner.IsOpen = true;
         }
-        else if (connected && S.Ble.Mtu > 0 && S.Ble.Mtu < Fsw.MinMtu)
+        else if (connected && S.Active == Transport.Bluetooth && S.Ble.Mtu > 0 && S.Ble.Mtu < Fsw.MinMtu)
         {
             Banner.Severity = InfoBarSeverity.Error;
             Banner.Title = "Bluetooth packet size too small";
@@ -150,14 +151,61 @@ public sealed partial class LiveView : UserControl
     }
 
     // ------------------------------------------------------------- handlers
+    bool WifiTabSelected => LinkBar.SelectedItem?.Tag as string == "wifi";
+
     void OnFlyoutOpening(object? sender, object e)
     {
-        _devices.Clear();
-        NoDevices.Visibility = Visibility.Visible;
-        S.Ble.StartScan();
+        if (LinkBar.SelectedItem == null) LinkBar.SelectedItem = LinkBar.Items[0];
+        ShowTab();
     }
 
     void OnFlyoutClosed(object? sender, object e) => S.Ble.StopScan();
+
+    void OnLinkChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args) => ShowTab();
+
+    void ShowTab()
+    {
+        bool wifi = WifiTabSelected;
+        BlePanel.Visibility = wifi ? Visibility.Collapsed : Visibility.Visible;
+        WifiPanel.Visibility = wifi ? Visibility.Visible : Visibility.Collapsed;
+        if (wifi)
+        {
+            S.Ble.StopScan();
+            RefreshWifiPanel();
+        }
+        else
+        {
+            _devices.Clear();
+            NoDevices.Visibility = Visibility.Visible;
+            S.Ble.StartScan();
+        }
+    }
+
+    bool _updatingWifiSwitch;
+
+    void RefreshWifiPanel()
+    {
+        _updatingWifiSwitch = true;
+        WifiSwitch.IsOn = S.Wifi.Listening;
+        _updatingWifiSwitch = false;
+
+        var ips = WifiService.LocalAddresses();
+        WifiIpText.Text = ips.Count > 0 ? string.Join("   ", ips) + $"   (port {S.Wifi.Port})" : "No network found";
+
+        if (!S.Wifi.Listening)
+            WifiStatusText.Text = string.IsNullOrEmpty(S.Wifi.LastError) ? "WiFi receiver is off." : S.Wifi.LastError;
+        else if (S.Wifi.State == ConnState.Connected)
+            WifiStatusText.Text = $"ESP32 connected ({S.Wifi.RemoteAddress}).";
+        else
+            WifiStatusText.Text = $"Listening on port {S.Wifi.Port}. Waiting for the ESP32 to send data…";
+    }
+
+    void OnWifiToggled(object sender, RoutedEventArgs e)
+    {
+        if (_updatingWifiSwitch) return;
+        if (WifiSwitch.IsOn) S.StartWifi(); else S.StopWifi();
+        RefreshWifiPanel();
+    }
 
     async void OnDeviceClick(object sender, ItemClickEventArgs e)
     {
@@ -166,7 +214,11 @@ public sealed partial class LiveView : UserControl
         await S.Ble.ConnectAsync(d.Address, d.Display);
     }
 
-    async void OnDisconnect(object sender, RoutedEventArgs e) => await S.Ble.DisconnectAsync();
+    async void OnDisconnect(object sender, RoutedEventArgs e)
+    {
+        if (S.Active == Transport.Wifi) S.StopWifi();      // WiFi is passive, so "disconnect" turns the receiver off
+        else await S.Ble.DisconnectAsync();
+    }
 
     async void OnPrimary(object sender, RoutedEventArgs e) => await S.ToggleRunAsync();
 }

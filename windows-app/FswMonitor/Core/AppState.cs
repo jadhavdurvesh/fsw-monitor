@@ -10,6 +10,17 @@ public sealed class AppState
 
     public DispatcherQueue Dispatcher = null!;
     public BleService Ble { get; } = new();
+    public WifiService Wifi { get; } = new();
+
+    // which connection the data is currently taken from (never both at once, so nothing is counted twice)
+    public Transport Active { get; private set; } = Transport.None;
+    public bool IsConnected => Active != Transport.None;
+    public ConnState LinkState =>
+        Active == Transport.Wifi ? ConnState.Connected
+        : Active == Transport.Bluetooth ? Ble.State
+        : (Ble.State is ConnState.Connecting or ConnState.Reconnecting ? Ble.State : ConnState.Disconnected);
+    public string TransportLabel => Active == Transport.Wifi ? "WiFi" : Active == Transport.Bluetooth ? "Bluetooth" : "";
+    public string LinkName => Active == Transport.Wifi ? "ESP32 (WiFi)" : Active == Transport.Bluetooth ? Ble.DeviceName : "";
     public AppSettings Settings { get; } = Storage.LoadJson<AppSettings>("settings.json");
 
     public List<Sample> Samples { get; } = new();            // live session
@@ -38,10 +49,51 @@ public sealed class AppState
     public void Init(DispatcherQueue d)
     {
         Dispatcher = d;
-        Ble.Telemetry += r => d.TryEnqueue(() => OnTelemetry(r));
-        Ble.StatusUpdated += s => d.TryEnqueue(() => OnStatus(s));
-        Ble.ConnectionChanged += (st, msg) => d.TryEnqueue(() => OnConnection(st, msg));
+        Ble.Telemetry += r => d.TryEnqueue(() => OnTelemetry(r, Transport.Bluetooth));
+        Ble.StatusUpdated += s => d.TryEnqueue(() => OnStatus(s, Transport.Bluetooth));
+        Ble.ConnectionChanged += (st, msg) => d.TryEnqueue(() => OnBleConnection(st, msg));
+        Wifi.Telemetry += r => d.TryEnqueue(() => OnTelemetry(r, Transport.Wifi));
+        Wifi.StatusUpdated += s => d.TryEnqueue(() => OnStatus(s, Transport.Wifi));
+        Wifi.ConnectionChanged += (st, msg) => d.TryEnqueue(() => OnWifiConnection(st, msg));
         Calibration.Changed += () => StateChanged?.Invoke();
+        if (Settings.WifiEnabled) StartWifi();
+    }
+
+    // ------------------------------------------------------------ wifi receiver
+    public bool StartWifi()
+    {
+        Settings.WifiEnabled = true;
+        SaveSettings();
+        bool ok = Wifi.Start(Settings.WifiPort);
+        if (ok)
+        {
+            var ips = WifiService.LocalAddresses();
+            Log($"WiFi receiver ready on port {Wifi.Port}" + (ips.Count > 0 ? $" (this PC: {string.Join(", ", ips)})." : "."), Ui.Blue);
+        }
+        else Log(Wifi.LastError, Ui.Red);
+        StateChanged?.Invoke();
+        return ok;
+    }
+
+    public void StopWifi()
+    {
+        Settings.WifiEnabled = false;
+        SaveSettings();
+        Wifi.Stop();
+        Log("WiFi receiver stopped.", Ui.Gray);
+        StateChanged?.Invoke();
+    }
+
+    Task<bool> SendCommand(byte c) =>
+        Active == Transport.Bluetooth ? Ble.SendAsync(c)
+        : Active == Transport.Wifi ? Wifi.SendAsync(c)
+        : Task.FromResult(false);
+
+    // data from the connection that is not active is ignored; if nothing is active yet, the sender becomes active
+    bool Accept(Transport src)
+    {
+        if (Active == Transport.None) Active = src;
+        return src == Active;
     }
 
     public void SaveSettings() => Storage.SaveJson("settings.json", Settings);
@@ -49,17 +101,17 @@ public sealed class AppState
     // ------------------------------------------------------------ commands
     public async Task ToggleRunAsync()
     {
-        if (Ble.State != ConnState.Connected) return;
+        if (!IsConnected) return;
         if (Running)
         {
-            await Ble.SendAsync(Fsw.CmdStop);
+            await SendCommand(Fsw.CmdStop);
         }
         else if (!Starting)
         {
             Starting = true;
             Log("Starting — capturing baselines. Keep sensors still and unloaded.");
             StateChanged?.Invoke();
-            if (!await Ble.SendAsync(Fsw.CmdReady))
+            if (!await SendCommand(Fsw.CmdReady))
             {
                 Starting = false;
                 Log("Could not send the start command.", Ui.Red);
@@ -79,8 +131,9 @@ public sealed class AppState
     }
 
     // ------------------------------------------------------------ incoming
-    void OnStatus(DeviceStatus s)
+    void OnStatus(DeviceStatus s, Transport src)
     {
+        if (!Accept(src)) return;
         Status = s; HasStatus = true;
         if (Starting && s.LastCmd == Fsw.CmdReady && s.LastResult == 3 && s.Running == 0)
         {
@@ -92,20 +145,37 @@ public sealed class AppState
         StateChanged?.Invoke();
     }
 
-    void OnConnection(ConnState st, string msg)
+    void OnBleConnection(ConnState st, string msg)
     {
         Log(msg, st == ConnState.Connected ? Ui.Green : st == ConnState.Disconnected ? Ui.Gray : Ui.Orange);
-        if (st == ConnState.Disconnected)
+        if (st == ConnState.Connected) Active = Transport.Bluetooth;          // the user picked Bluetooth
+        else if (st == ConnState.Disconnected && Active == Transport.Bluetooth)
         {
+            Active = Wifi.State == ConnState.Connected ? Transport.Wifi : Transport.None;
             HasStatus = false;
             Starting = false;
-            if (_active) EndSession("Connection lost — session saved");
+            if (_active && Active == Transport.None) EndSession("Connection lost — session saved");
         }
         StateChanged?.Invoke();
     }
 
-    void OnTelemetry(RawTelemetry r)
+    void OnWifiConnection(ConnState st, string msg)
     {
+        Log(msg, st == ConnState.Connected ? Ui.Green : Ui.Gray);
+        if (st == ConnState.Connected && Active == Transport.None) Active = Transport.Wifi;
+        else if (st == ConnState.Disconnected && Active == Transport.Wifi)
+        {
+            Active = Transport.None;
+            HasStatus = false;
+            Starting = false;
+            if (_active) EndSession("WiFi connection lost — session saved");
+        }
+        StateChanged?.Invoke();
+    }
+
+    void OnTelemetry(RawTelemetry r, Transport src)
+    {
+        if (!Accept(src)) return;
         if (r.Running == 1 && !_active) BeginSession();
         if (!_active) return;
 

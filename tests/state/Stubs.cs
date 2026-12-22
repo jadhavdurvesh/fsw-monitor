@@ -5,7 +5,6 @@ namespace Microsoft.UI.Xaml.Media {
 }
 namespace Microsoft.UI.Dispatching { public class DispatcherQueue { public bool TryEnqueue(Action a){ a(); return true; } } }
 namespace FswMonitor.Core {
-  public enum ConnState { Disconnected, Connecting, Connected, Reconnecting }
   // same public surface as the real BleService, driven by the test
   public sealed class BleService {
     public event Action<RawTelemetry>? Telemetry; public event Action<DeviceStatus>? StatusUpdated; public event Action<ConnState,string>? ConnectionChanged;
