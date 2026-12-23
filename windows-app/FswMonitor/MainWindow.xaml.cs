@@ -11,6 +11,7 @@ public sealed partial class MainWindow : Window
 {
     public static MainWindow Instance { get; private set; } = null!;
     readonly AppState S = AppState.I;
+    bool _uiReady;
 
     public MainWindow()
     {
@@ -30,13 +31,30 @@ public sealed partial class MainWindow : Window
         RefreshSidebar();
     }
 
+    void OnRootLoaded(object sender, RoutedEventArgs e)
+    {
+        if (_uiReady)
+            return;
+
+        _uiReady = true;
+        Nav.SelectedIndex = 0;
+        Show("Live");
+    }
+
     void OnNavChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (Nav.SelectedItem is ListViewItem item && item.Tag is string tag) Show(tag);
+        if (!_uiReady)
+            return;
+
+        if (Nav.SelectedItem is ListViewItem item && item.Tag is string tag)
+            Show(tag);
     }
 
     void Show(string tag)
     {
+        if (!_uiReady)
+            return;
+
         LiveV.Visibility = tag == "Live" ? Visibility.Visible : Visibility.Collapsed;
         GraphsV.Visibility = tag == "Graphs" ? Visibility.Visible : Visibility.Collapsed;
         AnalysisV.Visibility = tag == "Analysis" ? Visibility.Visible : Visibility.Collapsed;
@@ -49,8 +67,15 @@ public sealed partial class MainWindow : Window
 
     public void NavigateTo(string tag)
     {
+        if (!_uiReady)
+            return;
+
         foreach (var o in Nav.Items)
-            if (o is ListViewItem li && (li.Tag as string) == tag) { Nav.SelectedItem = li; return; }
+            if (o is ListViewItem li && (li.Tag as string) == tag)
+            {
+                Nav.SelectedItem = li;
+                return;
+            }
     }
 
     void RefreshSidebar()
