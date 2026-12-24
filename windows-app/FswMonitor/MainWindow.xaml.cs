@@ -17,6 +17,10 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         Instance = this;
 
+        // XAML no longer selects a navigation item during InitializeComponent.
+        // Show the default page only after every page control has been created.
+        Show("Live");
+
         Title = "FSW Monitor";
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TitleBarArea);
@@ -32,11 +36,21 @@ public sealed partial class MainWindow : Window
 
     void OnNavChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (Nav.SelectedItem is ListViewItem item && item.Tag is string tag) Show(tag);
+        if (Nav?.SelectedItem is ListViewItem item && item.Tag is string tag)
+            Show(tag);
     }
 
     void Show(string tag)
     {
+        // Ignore unknown tags and guard against navigation events raised while
+        // XAML is still constructing the page controls.
+        if (LiveV is null || GraphsV is null || AnalysisV is null ||
+            CalibrationV is null || SessionsV is null)
+            return;
+
+        if (tag is not ("Live" or "Graphs" or "Analysis" or "Calibration" or "Sessions"))
+            return;
+
         LiveV.Visibility = tag == "Live" ? Visibility.Visible : Visibility.Collapsed;
         GraphsV.Visibility = tag == "Graphs" ? Visibility.Visible : Visibility.Collapsed;
         AnalysisV.Visibility = tag == "Analysis" ? Visibility.Visible : Visibility.Collapsed;
