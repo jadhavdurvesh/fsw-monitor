@@ -40,6 +40,7 @@ public static class Calibration
 {
     public static CalibrationData Data { get; } = Storage.LoadJson<CalibrationData>("calibration.json");
     public static event Action? Changed;
+    public static event Action<CalHistoryEntry>? EntryAdded;   // for the shared database later
 
     public static ChannelCal Get(CalChannel c) => c switch { CalChannel.T1 => Data.T1, CalChannel.T2 => Data.T2, _ => Data.Force };
     public static string Name(CalChannel c) => c switch { CalChannel.T1 => "Temperature 1", CalChannel.T2 => "Temperature 2", _ => "Force" };
@@ -60,17 +61,21 @@ public static class Calibration
     {
         var cal = Get(c);
         cal.Gain = gain; cal.Offset = offset; cal.Method = method; cal.UpdatedUtc = DateTime.UtcNow;
-        Data.History.Insert(0, new CalHistoryEntry { WhenUtc = DateTime.UtcNow, Channel = Name(c), Method = method, Gain = gain, Offset = offset, Detail = detail });
+        var entry = new CalHistoryEntry { WhenUtc = DateTime.UtcNow, Channel = Name(c), Method = method, Gain = gain, Offset = offset, Detail = detail };
+        Data.History.Insert(0, entry);
         Storage.SaveJson("calibration.json", Data);
         Changed?.Invoke();
+        EntryAdded?.Invoke(entry);
     }
 
     public static void Reset(CalChannel c)
     {
         var cal = Get(c);
         cal.Gain = 1; cal.Offset = 0; cal.UpdatedUtc = null; cal.Method = "Factory default";
-        Data.History.Insert(0, new CalHistoryEntry { WhenUtc = DateTime.UtcNow, Channel = Name(c), Method = "Reset", Gain = 1, Offset = 0 });
+        var entry = new CalHistoryEntry { WhenUtc = DateTime.UtcNow, Channel = Name(c), Method = "Reset", Gain = 1, Offset = 0 };
+        Data.History.Insert(0, entry);
         Storage.SaveJson("calibration.json", Data);
         Changed?.Invoke();
+        EntryAdded?.Invoke(entry);
     }
 }

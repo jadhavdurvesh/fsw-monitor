@@ -11,6 +11,7 @@
     <Compile Include="../../windows-app/FswMonitor/Core/Sample.cs" />
     <Compile Include="../../windows-app/FswMonitor/Core/Link.cs" />
     <Compile Include="../../windows-app/FswMonitor/Core/WifiService.cs" />
+    <Compile Include="../../windows-app/FswMonitor/Core/CloudSync.cs" />
     <Compile Include="../../windows-app/FswMonitor/Core/Ui.cs" />
     <Compile Include="../../windows-app/FswMonitor/Core/AppState.cs" />
   </ItemGroup>

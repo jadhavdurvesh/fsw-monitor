@@ -11,6 +11,7 @@ public sealed class AppState
     public DispatcherQueue Dispatcher = null!;
     public BleService Ble { get; } = new();
     public WifiService Wifi { get; } = new();
+    public ICloudSync Cloud { get; set; } = NoCloudSync.Instance;   // shared database hook, off for now
 
     // which connection the data is currently taken from (never both at once, so nothing is counted twice)
     public Transport Active { get; private set; } = Transport.None;
@@ -56,6 +57,7 @@ public sealed class AppState
         Wifi.StatusUpdated += s => d.TryEnqueue(() => OnStatus(s, Transport.Wifi));
         Wifi.ConnectionChanged += (st, msg) => d.TryEnqueue(() => OnWifiConnection(st, msg));
         Calibration.Changed += () => StateChanged?.Invoke();
+        Calibration.EntryAdded += e => Cloud.OnCalibrationChanged(e);
         if (Settings.WifiEnabled) StartWifi();
     }
 
@@ -232,6 +234,12 @@ public sealed class AppState
             {
                 var path = SessionStorage.Save(Samples, SessionStart);
                 Log($"{reason}. Saved {Path.GetFileName(path)} ({Samples.Count} samples).", Ui.Blue);
+                Cloud.OnSessionSaved(path, new SessionSummary
+                {
+                    FileName = Path.GetFileName(path), Started = SessionStart, Samples = Samples.Count,
+                    DurationS = Samples.Count > 0 ? Samples[Samples.Count - 1].T - Samples[0].T : 0,
+                    MaxT1 = MaxT1, MaxT2 = MaxT2, MaxForce = MaxForce, MaxVib = MaxVib
+                });
                 SessionSaved?.Invoke();
             }
             catch (Exception ex) { Log($"{reason}. Could not save: {ex.Message}", Ui.Red); }

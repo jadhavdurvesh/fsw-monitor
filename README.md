@@ -4,15 +4,18 @@ IoT monitor for **Friction Stir Welding**: an ESP32 reads two thermocouples (MAX
 an accelerometer (ADXL345), and streams them over **Bluetooth LE** to a native Windows app.
 
 ```
-firmware/FINAL_FSW_BLE   ESP32 firmware (your original FINAL_FSW + a BLE layer, every addition tagged [BLE ADDED])
-windows-app/FswMonitor   Native WinUI 3 (C#) app: live view, graphs, analysis, calibration, sessions
-tests/                   Logic tests (run in CI)
+firmware/FINAL_FSW_BLE   ESP32 firmware (your original FINAL_FSW + a Bluetooth layer)
+windows-app/FswMonitor   Native Windows app (WinUI 3, C#)
+android-app              Native Android app (Kotlin, Jetpack Compose)
+supabase/ + docs/        Shared database (prepared, not connected yet)
+tests/                   Windows-side logic tests (the Android tests are in android-app/app/src/test)
 ```
+Both apps have the same screens: Live, Graphs, Analysis, Calibration, Sessions. Both connect over Bluetooth or WiFi.
 
 ## Get the built app (no tools needed)
 1. Push this repo to GitHub (see below). 2. Open the **Actions** tab > latest run > **Artifacts**.
-3. Download `FswMonitor-win-x64` (the app) and `FINAL_FSW_BLE-firmware` (compiled .bin files).
-4. Unzip the app, run `FswMonitor.exe`. Needs Windows 10/11 + Bluetooth 4.0+ and the **.NET 8 Desktop Runtime**
+3. Download `FswMonitor-win-x64` (Windows app), `FswMonitor-android-apk` (Android app) and `FINAL_FSW_BLE-firmware` (compiled .bin files).
+4. Windows: unzip the app, run `FswMonitor.exe`. Android: see `android-app/README.md`. Needs Windows 10/11 + Bluetooth 4.0+ and the **.NET 8 Desktop Runtime**
    (https://dotnet.microsoft.com/download/dotnet/8.0).
 
 Tag a release to publish the zip on the Releases page: `git tag v1.0.0 && git push origin v1.0.0`.
@@ -43,6 +46,10 @@ WiFi setup, once:
 If both are connected the app uses one at a time (the one you connected last) so readings are never counted twice.
 The firmware keeps sending WiFi even while Bluetooth is connected (`WIFI_MODE_WITH_BLE`: 0 always, 1 auto = default,
 2 never). In auto mode it pauses WiFi for 30 s if the server does not answer, so Bluetooth is never slowed down.
+
+## Shared database (later)
+`supabase/schema.sql` and `docs/DATABASE.md` prepare a shared database (Supabase) so both apps can see the same
+sessions and calibrations. Both apps already have a disabled hook for it. Nothing is uploaded today.
 
 ## Push to GitHub
 ```
