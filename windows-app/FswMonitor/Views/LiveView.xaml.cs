@@ -140,7 +140,7 @@ public sealed partial class LiveView : UserControl
         Chip("ACC", Fsw.BitAccel); Chip("LOAD", Fsw.BitLoad); Chip("T1", Fsw.BitT1); Chip("T2", Fsw.BitT2); Chip("T3", Fsw.BitT3); Chip("T4", Fsw.BitT4); Chip("T5", Fsw.BitT5);
 
         // banner
-        if (connected && S.HasStatus && S.Status.SensorMask != 0x0F)
+        if (connected && S.HasStatus && S.Status.SensorMask != 0x7F)
         {
             var missing = new List<string>();
             if ((mask & Fsw.BitAccel) == 0) missing.Add("accelerometer");
