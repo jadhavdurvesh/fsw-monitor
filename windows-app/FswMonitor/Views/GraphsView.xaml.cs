@@ -23,13 +23,11 @@ public sealed partial class GraphsView : UserControl
         ChartTemp.Series.Add(new ChartSeries { Name = "Temperature 3", Color = Ui.Teal, Selector = s => s.T3 });
         ChartTemp.Series.Add(new ChartSeries { Name = "Temperature 4", Color = Ui.Green, Selector = s => s.T4 });
         ChartTemp.Series.Add(new ChartSeries { Name = "Temperature 5", Color = Ui.Yellow, Selector = s => s.T5 });
-        ChartTemp.Series.Add(new ChartSeries { Name = "Temperature 6", Color = Ui.Blue, Selector = s => s.T6 });
         ChartDelta.Series.Add(new ChartSeries { Name = "ΔT1", Color = Ui.Orange, Selector = s => s.DT1 });
         ChartDelta.Series.Add(new ChartSeries { Name = "ΔT2", Color = Ui.Pink, Selector = s => s.DT2 });
         ChartDelta.Series.Add(new ChartSeries { Name = "ΔT3", Color = Ui.Teal, Selector = s => s.DT3 });
         ChartDelta.Series.Add(new ChartSeries { Name = "ΔT4", Color = Ui.Green, Selector = s => s.DT4 });
         ChartDelta.Series.Add(new ChartSeries { Name = "ΔT5", Color = Ui.Yellow, Selector = s => s.DT5 });
-        ChartDelta.Series.Add(new ChartSeries { Name = "ΔT6", Color = Ui.Blue, Selector = s => s.DT6 });
         ChartForce.Series.Add(new ChartSeries { Name = "Force", Color = Ui.Blue, Fill = true, Selector = s => s.Force });
         ChartVib.Series.Add(new ChartSeries { Name = "Resultant", Color = Ui.Purple, Selector = s => s.Vib });
         ChartVib.Series.Add(new ChartSeries { Name = "X", Color = Ui.Teal, Selector = s => s.X });
