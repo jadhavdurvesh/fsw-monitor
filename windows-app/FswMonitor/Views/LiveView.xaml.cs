@@ -39,6 +39,9 @@ public sealed partial class LiveView : UserControl
         Overview.Unit = "°C";
         Overview.Series.Add(new ChartSeries { Name = "Temperature 1", Color = Ui.Orange, Fill = true, Selector = s => s.T1 });
         Overview.Series.Add(new ChartSeries { Name = "Temperature 2", Color = Ui.Pink, Selector = s => s.T2 });
+        Overview.Series.Add(new ChartSeries { Name = "Temperature 3", Color = Ui.Teal, Selector = s => s.T3 });
+        Overview.Series.Add(new ChartSeries { Name = "Temperature 4", Color = Ui.Green, Selector = s => s.T4 });
+        Overview.Series.Add(new ChartSeries { Name = "Temperature 5", Color = Ui.Yellow, Selector = s => s.T5 });
 
         foreach (var (key, label) in new[] { ("ACC", "ACC"), ("LOAD", "LOAD"), ("T1", "T1"), ("T2", "T2"), ("T3", "T3"), ("T4", "T4"), ("T5", "T5") })
         {
