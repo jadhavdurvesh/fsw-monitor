@@ -23,8 +23,8 @@ data class RawTelemetry(
     val version: Int, val running: Int, val seq: Int, val elapsedMs: Long,
     val t1: Float, val dt1: Float, val t2: Float, val dt2: Float,
     val force: Float, val x: Float, val y: Float, val z: Float, val vib: Float,
-    val t3: Float, val dt3: Float, val t4: Float, val dt4: Float, val t5: Float, val dt5: Float,
-    val t6: Float, val dt6: Float,
+    val t3: Float = Float.NaN, val dt3: Float = Float.NaN, val t4: Float = Float.NaN, val dt4: Float = Float.NaN,
+    val t5: Float = Float.NaN, val dt5: Float = Float.NaN, val t6: Float = Float.NaN, val dt6: Float = Float.NaN,
 )
 
 data class DeviceStatus(
