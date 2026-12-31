@@ -53,6 +53,13 @@ public static class ThermalMapping
     {
         var layout = Storage.LoadJson<Layout>("thermal-layout.json");
         if (layout.Sensors == null || layout.Sensors.Count == 0) layout = DefaultLayout();
+        else if (!layout.Sensors.Any(p => p.Id.Equals("T6", StringComparison.OrdinalIgnoreCase)))
+        {
+            var t6 = DefaultLayout().Sensors.First(p => p.Id == "T6");
+            t6.Xmm = layout.PlateLengthMm * 0.5;
+            t6.Ymm = layout.PlateWidthMm * 0.25;
+            layout.Sensors.Add(t6);
+        }
         layout.PlateLengthMm = Math.Max(1, layout.PlateLengthMm);
         layout.PlateWidthMm = Math.Max(1, layout.PlateWidthMm);
         return layout;
