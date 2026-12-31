@@ -99,6 +99,7 @@ bool accelReady = false;
 bool loadReady = false;
 bool temp1Ready = false;
 bool temp2Ready = false;
+bool temp3Ready = false, temp4Ready = false, temp5Ready = false;
 
 bool baselineCaptured = false;
 bool measurementRunning = false;
@@ -124,7 +125,7 @@ float maxVibration = 0;
 
 float maxTemperatureChange1 = 0;
 float maxTemperatureChange2 = 0;
-float maxTemperatureChange3 = 0, maxTemperatureChange4 = 0, maxTemperatureChange5 = 0, maxTemperatureChange6 = 0;
+float maxTemperatureChange3 = 0, maxTemperatureChange4 = 0, maxTemperatureChange5 = 0;
 
 // ==================================================
 // 10. EXPERIMENT TIMING
@@ -1139,7 +1140,7 @@ void bleNotifyStatus() {
         (temp2Ready ? FSW_BIT_T2    : 0) |
         (temp3Ready ? FSW_BIT_T3    : 0) |
         (temp4Ready ? FSW_BIT_T4    : 0) |
-        (temp5Ready ? FSW_BIT_T5    : 0) |
+        (temp5Ready ? FSW_BIT_T5    : 0);
 
     s.wifiConnected = (WiFi.status() == WL_CONNECTED) ? 1 : 0;
     s.uptime_s = millis() / 1000;
@@ -1508,7 +1509,7 @@ void readAllSensors() {
         wifiBackoffUntil = millis() + WIFI_BACKOFF_MS;
     }
 
-    Serial.print("FOUR CHANNEL WIFI TRANSMISSION: ");
+    Serial.print("FIVE CHANNEL WIFI TRANSMISSION: ");
 
     Serial.println(
         bleSkipWiFi()
