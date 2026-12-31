@@ -49,19 +49,8 @@
       </ResolvedFileToPublish>
     </ItemGroup>
   </Target>
-  <!-- The WinUI 1.8 XAML MSBuild task loads dependencies from its own tools folder.
-       Stage System.Security.Permissions there before the in-process XAML compiler loads. -->
-  <Target Name="StageWinUiXamlCompilerPermissionsDependency" BeforeTargets="MarkupCompilePass1">
-    <PropertyGroup>
-      <_WinUiXamlCompilerToolsDir>$(NuGetPackageRoot)microsoft.windowsappsdk.winui/1.8.260204000/tools/net6.0</_WinUiXamlCompilerToolsDir>
-      <_PermissionsAssembly>$(NuGetPackageRoot)system.security.permissions/6.0.0/lib/net6.0/System.Security.Permissions.dll</_PermissionsAssembly>
-    </PropertyGroup>
-    <Copy SourceFiles="$(_PermissionsAssembly)" DestinationFolder="$(_WinUiXamlCompilerToolsDir)" Condition="Exists('$(_PermissionsAssembly)') and Exists('$(_WinUiXamlCompilerToolsDir)')" />
-  </Target>
   <ItemGroup>
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260209005" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260921001" />
     <PackageReference Include="Microsoft.Graphics.Win2D" Version="1.4.0" />
-    <!-- WinUI 1.8 in-process XAML compiler loads this assembly at build time. -->
-    <PackageReference Include="System.Security.Permissions" Version="6.0.0" />
   </ItemGroup>
 </Project>
