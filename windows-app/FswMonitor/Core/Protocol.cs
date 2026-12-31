@@ -11,9 +11,9 @@ public static class Fsw
     public static readonly Guid Status = new("f5a10004-8e1b-4c3a-9b7e-5f5e0d1a0001");
 
     public const byte CmdReady = 0x01, CmdStop = 0x02, CmdStatus = 0x03;
-    public const int TelemetrySize = 44, StatusSize = 12, MinMtu = 47;
+    public const int TelemetrySize = 68, StatusSize = 12, MinMtu = 71;
 
-    public const byte BitAccel = 0x01, BitLoad = 0x02, BitT1 = 0x04, BitT2 = 0x08;
+    public const byte BitAccel = 0x01, BitLoad = 0x02, BitT1 = 0x04, BitT2 = 0x08, BitT3 = 0x10, BitT4 = 0x20, BitT5 = 0x40;
 
     public static bool TryParseTelemetry(ReadOnlySpan<byte> b, out RawTelemetry t)
     {
@@ -27,11 +27,17 @@ public static class Fsw
         t.DT1 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(12));
         t.T2 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(16));
         t.DT2 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(20));
-        t.Force = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(24));
-        t.X = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(28));
-        t.Y = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(32));
-        t.Z = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(36));
-        t.Vib = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(40));
+        t.T3 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(24));
+        t.DT3 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(28));
+        t.T4 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(32));
+        t.DT4 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(36));
+        t.T5 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(40));
+        t.DT5 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(44));
+        t.Force = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(48));
+        t.X = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(52));
+        t.Y = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(56));
+        t.Z = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(60));
+        t.Vib = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(64));
         return t.Version == 1;
     }
 
@@ -56,7 +62,7 @@ public struct RawTelemetry
     public byte Version, Running;
     public ushort Seq;
     public uint ElapsedMs;
-    public float T1, DT1, T2, DT2, Force, X, Y, Z, Vib;
+    public float T1, DT1, T2, DT2, T3, DT3, T4, DT4, T5, DT5, Force, X, Y, Z, Vib;
 }
 
 public struct DeviceStatus
