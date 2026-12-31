@@ -22,11 +22,12 @@ public sealed partial class AnalysisView : UserControl
         ChartRate.Series.Add(new ChartSeries { Name = "T3", Color = Ui.Teal, Selector = s => s.Rate3 });
         ChartRate.Series.Add(new ChartSeries { Name = "T4", Color = Ui.Green, Selector = s => s.Rate4 });
         ChartRate.Series.Add(new ChartSeries { Name = "T5", Color = Ui.Yellow, Selector = s => s.Rate5 });
+        ChartRate.Series.Add(new ChartSeries { Name = "T6", Color = Ui.Purple, Selector = s => s.Rate6 });
 
         _loading = true;
         AlarmSwitch.IsOn = S.Settings.AlarmsEnabled;
         LimT1.Value = S.Settings.MaxT1; LimT2.Value = S.Settings.MaxT2;
-        LimT3.Value = S.Settings.MaxT3; LimT4.Value = S.Settings.MaxT4; LimT5.Value = S.Settings.MaxT5;
+        LimT3.Value = S.Settings.MaxT3; LimT4.Value = S.Settings.MaxT4; LimT5.Value = S.Settings.MaxT5; LimT6.Value = S.Settings.MaxT6;
         LimForce.Value = S.Settings.MaxForce; LimVib.Value = S.Settings.MaxVib;
         _loading = false;
 
@@ -85,11 +86,13 @@ public sealed partial class AnalysisView : UserControl
         Add("Temperature 3", "°C", s => s.T3, 1);
         Add("Temperature 4", "°C", s => s.T4, 1);
         Add("Temperature 5", "°C", s => s.T5, 1);
+        Add("Temperature 6", "°C", s => s.T6, 1);
         Add("ΔT1", "°C", s => s.DT1, 1);
         Add("ΔT2", "°C", s => s.DT2, 1);
         Add("ΔT3", "°C", s => s.DT3, 1);
         Add("ΔT4", "°C", s => s.DT4, 1);
         Add("ΔT5", "°C", s => s.DT5, 1);
+        Add("ΔT6", "°C", s => s.DT6, 1);
         Add("Force", "N", s => s.Force, 1);
         Add("Vibration", "m/s²", s => s.Vib, 2);
         Add("Accel X", "m/s²", s => s.X, 2);
@@ -107,6 +110,7 @@ public sealed partial class AnalysisView : UserControl
             var r3 = Analysis.Compute(l, 0, s => s.Rate3);
             var r4 = Analysis.Compute(l, 0, s => s.Rate4);
             var r5 = Analysis.Compute(l, 0, s => s.Rate5);
+            var r6 = Analysis.Compute(l, 0, s => s.Rate6);
             var g = Analysis.Compute(l, 0, s => s.Gradient);
             int from = Analysis.LowerBound(l, last.T - 30);
             var f30 = Analysis.Compute(l, from, s => s.Force);
@@ -122,6 +126,8 @@ public sealed partial class AnalysisView : UserControl
             ins.Add(new KeyValue { Key = "T4 peak heating rate", Value = $"{Ui.F(r4.Max, 2)} °C/s" });
             ins.Add(new KeyValue { Key = "T5 heating rate now", Value = $"{Ui.Signed(last.Rate5, 2)} °C/s" });
             ins.Add(new KeyValue { Key = "T5 peak heating rate", Value = $"{Ui.F(r5.Max, 2)} °C/s" });
+            ins.Add(new KeyValue { Key = "T6 heating rate now", Value = $"{Ui.Signed(last.Rate6, 2)} °C/s" });
+            ins.Add(new KeyValue { Key = "T6 peak heating rate", Value = $"{Ui.F(r6.Max, 2)} °C/s" });
             ins.Add(new KeyValue { Key = "Gradient T1 − T2 now", Value = $"{Ui.Signed(last.Gradient)} °C" });
             ins.Add(new KeyValue { Key = "Largest gradient (|max|)", Value = $"{Ui.F(Math.Max(Math.Abs(g.Max), Math.Abs(g.Min)))} °C" });
             double cv = f30.N > 2 && Math.Abs(f30.Mean) > 0.5 ? f30.Std / Math.Abs(f30.Mean) * 100 : double.NaN;
@@ -146,7 +152,7 @@ public sealed partial class AnalysisView : UserControl
         if (_loading) return;
         double V(NumberBox b) => double.IsFinite(b.Value) ? b.Value : 0;
         S.Settings.MaxT1 = V(LimT1); S.Settings.MaxT2 = V(LimT2);
-        S.Settings.MaxT3 = V(LimT3); S.Settings.MaxT4 = V(LimT4); S.Settings.MaxT5 = V(LimT5);
+        S.Settings.MaxT3 = V(LimT3); S.Settings.MaxT4 = V(LimT4); S.Settings.MaxT5 = V(LimT5); S.Settings.MaxT6 = V(LimT6);
         S.Settings.MaxForce = V(LimForce); S.Settings.MaxVib = V(LimVib);
         S.SaveSettings();
     }
