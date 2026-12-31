@@ -23,6 +23,7 @@ public sealed partial class AnalysisView : UserControl
         _loading = true;
         AlarmSwitch.IsOn = S.Settings.AlarmsEnabled;
         LimT1.Value = S.Settings.MaxT1; LimT2.Value = S.Settings.MaxT2;
+        LimT3.Value = S.Settings.MaxT3; LimT4.Value = S.Settings.MaxT4; LimT5.Value = S.Settings.MaxT5;
         LimForce.Value = S.Settings.MaxForce; LimVib.Value = S.Settings.MaxVib;
         _loading = false;
 
@@ -78,8 +79,14 @@ public sealed partial class AnalysisView : UserControl
         }
         Add("Temperature 1", "°C", s => s.T1, 1);
         Add("Temperature 2", "°C", s => s.T2, 1);
+        Add("Temperature 3", "°C", s => s.T3, 1);
+        Add("Temperature 4", "°C", s => s.T4, 1);
+        Add("Temperature 5", "°C", s => s.T5, 1);
         Add("ΔT1", "°C", s => s.DT1, 1);
         Add("ΔT2", "°C", s => s.DT2, 1);
+        Add("ΔT3", "°C", s => s.DT3, 1);
+        Add("ΔT4", "°C", s => s.DT4, 1);
+        Add("ΔT5", "°C", s => s.DT5, 1);
         Add("Force", "N", s => s.Force, 1);
         Add("Vibration", "m/s²", s => s.Vib, 2);
         Add("Accel X", "m/s²", s => s.X, 2);
@@ -127,6 +134,7 @@ public sealed partial class AnalysisView : UserControl
         if (_loading) return;
         double V(NumberBox b) => double.IsFinite(b.Value) ? b.Value : 0;
         S.Settings.MaxT1 = V(LimT1); S.Settings.MaxT2 = V(LimT2);
+        S.Settings.MaxT3 = V(LimT3); S.Settings.MaxT4 = V(LimT4); S.Settings.MaxT5 = V(LimT5);
         S.Settings.MaxForce = V(LimForce); S.Settings.MaxVib = V(LimVib);
         S.SaveSettings();
     }
