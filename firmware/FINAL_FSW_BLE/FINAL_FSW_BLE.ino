@@ -1419,6 +1419,8 @@ void readAllSensors() {
     ) {
         maxTemperatureChange2 = deltaTemperature2;
     }
+    if (!isnan(deltaTemperature6) && deltaTemperature6 > maxTemperatureChange6)
+        maxTemperatureChange6 = deltaTemperature6;
 
     // SERIAL MONITOR OUTPUT
     Serial.println("\n================================");
@@ -1504,6 +1506,7 @@ void readAllSensors() {
         temperature3, deltaTemperature3,
         temperature4, deltaTemperature4,
         temperature5, deltaTemperature5,
+        temperature6, deltaTemperature6,
         forceN,
         x,
         y,
@@ -1533,7 +1536,7 @@ void readAllSensors() {
         wifiBackoffUntil = millis() + WIFI_BACKOFF_MS;
     }
 
-    Serial.print("FIVE CHANNEL WIFI TRANSMISSION: ");
+    Serial.print("SIX CHANNEL WIFI TRANSMISSION: ");
 
     Serial.println(
         bleSkipWiFi()
