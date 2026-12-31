@@ -21,6 +21,9 @@
 #define FSW_BIT_LOAD  0x02
 #define FSW_BIT_T1    0x04
 #define FSW_BIT_T2    0x08
+#define FSW_BIT_T3    0x10
+#define FSW_BIT_T4    0x20
+#define FSW_BIT_T5    0x40
 
 #pragma pack(push, 1)
 
@@ -34,6 +37,12 @@ struct FswTelemetry {
   float temp1_change_C;
   float temperature2_C;
   float temp2_change_C;
+  float temperature3_C;
+  float temp3_change_C;
+  float temperature4_C;
+  float temp4_change_C;
+  float temperature5_C;
+  float temp5_change_C;
   float force_N;
   float x_ms2, y_ms2, z_ms2;
   float vibration_resultant_ms2;
@@ -53,5 +62,5 @@ struct FswStatus {
 
 #pragma pack(pop)
 
-static_assert(sizeof(FswTelemetry) == 44, "FswTelemetry must be 44 bytes");
+static_assert(sizeof(FswTelemetry) == 68, "FswTelemetry must be 68 bytes");
 static_assert(sizeof(FswStatus) == 12, "FswStatus must be 12 bytes");
