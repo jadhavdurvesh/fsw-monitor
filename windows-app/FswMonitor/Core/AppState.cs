@@ -242,7 +242,7 @@ public sealed class AppState
         {
             try
             {
-                var path = SessionStorage.Save(Samples, SessionStart);
+                var path = SessionStorage.Save(Samples, SessionStart, LostPackets, TransportLabel);
                 Log($"{reason}. Saved {Path.GetFileName(path)} ({Samples.Count} samples).", Ui.Blue);
                 Cloud.OnSessionSaved(path, new SessionSummary
                 {
