@@ -42,6 +42,7 @@ public sealed partial class ThermalMapView : UserControl
         SetSensorBoxes("T3", T3X, T3Y);
         SetSensorBoxes("T4", T4X, T4Y);
         SetSensorBoxes("T5", T5X, T5Y);
+        SetSensorBoxes("T6", T6X, T6Y);
     }
 
     void SetSensorBoxes(string id, NumberBox xBox, NumberBox yBox)
@@ -68,7 +69,8 @@ public sealed partial class ThermalMapView : UserControl
             ("T2", T2X.Value, T2Y.Value),
             ("T3", T3X.Value, T3Y.Value),
             ("T4", T4X.Value, T4Y.Value),
-            ("T5", T5X.Value, T5Y.Value)
+            ("T5", T5X.Value, T5Y.Value),
+            ("T6", T6X.Value, T6Y.Value)
         };
 
         foreach (var p in positions)
