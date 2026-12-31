@@ -104,6 +104,42 @@ public sealed partial class SessionsView : UserControl
         if (file != null) File.Copy(item.Path, file.Path, true);
     }
 
+
+    async void OnExportReport(object sender, RoutedEventArgs e)
+    {
+        var item = Selected; if (item == null) return;
+        try
+        {
+            var samples = SessionStorage.Load(item.Path);
+            var meta = SessionStorage.LoadMetadata(item.Path);
+            var report = SessionExport.BuildReport(item.Path, samples, meta);
+            var picker = new FileSavePicker { SuggestedFileName = System.IO.Path.GetFileNameWithoutExtension(item.Path) + "_report" };
+            picker.FileTypeChoices.Add("HTML report", new List<string> { ".html" });
+            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(MainWindow.Instance));
+            var file = await picker.PickSaveFileAsync();
+            if (file != null) await File.WriteAllTextAsync(file.Path, report, new System.Text.UTF8Encoding(true));
+        }
+        catch (Exception ex) { S.Log("Report export failed: " + ex.Message, Ui.Red); }
+    }
+
+    async void OnExportGraphs(object sender, RoutedEventArgs e)
+    {
+        var item = Selected; if (item == null) return;
+        try
+        {
+            var samples = SessionStorage.Load(item.Path);
+            var meta = SessionStorage.LoadMetadata(item.Path);
+            var temp = System.IO.Path.Combine(Storage.SessionsDir, System.IO.Path.GetFileNameWithoutExtension(item.Path) + "_graphs.zip");
+            SessionExport.WriteArtifacts(item.Path, samples, meta);
+            var picker = new FileSavePicker { SuggestedFileName = System.IO.Path.GetFileNameWithoutExtension(item.Path) + "_graphs" };
+            picker.FileTypeChoices.Add("SVG graph bundle (ZIP)", new List<string> { ".zip" });
+            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(MainWindow.Instance));
+            var file = await picker.PickSaveFileAsync();
+            if (file != null) File.Copy(temp, file.Path, true);
+        }
+        catch (Exception ex) { S.Log("Graph export failed: " + ex.Message, Ui.Red); }
+    }
+
     async void OnDelete(object sender, RoutedEventArgs e)
     {
         var item = Selected;
