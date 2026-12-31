@@ -230,6 +230,7 @@ public sealed class WifiService
                 T3 = (float)N("temperature3_C"), DT3 = (float)N("temp3_change_C"),
                 T4 = (float)N("temperature4_C"), DT4 = (float)N("temp4_change_C"),
                 T5 = (float)N("temperature5_C"), DT5 = (float)N("temp5_change_C"),
+                T6 = (float)N("temperature6_C"), DT6 = (float)N("temp6_change_C"),
                 Force = (float)N("force_N"),
                 X = (float)N("x_ms2"), Y = (float)N("y_ms2"), Z = (float)N("z_ms2"),
                 Vib = (float)N("vibration_resultant_ms2")
