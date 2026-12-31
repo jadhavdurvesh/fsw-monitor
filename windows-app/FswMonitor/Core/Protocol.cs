@@ -27,17 +27,17 @@ public static class Fsw
         t.DT1 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(12));
         t.T2 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(16));
         t.DT2 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(20));
-        t.T3 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(24));
-        t.DT3 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(28));
-        t.T4 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(32));
-        t.DT4 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(36));
-        t.T5 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(40));
-        t.DT5 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(44));
-        t.Force = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(48));
-        t.X = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(52));
-        t.Y = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(56));
-        t.Z = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(60));
-        t.Vib = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(64));
+        t.Force = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(24));
+        t.X = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(28));
+        t.Y = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(32));
+        t.Z = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(36));
+        t.Vib = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(40));
+        t.T3 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(44));
+        t.DT3 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(48));
+        t.T4 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(52));
+        t.DT4 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(56));
+        t.T5 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(60));
+        t.DT5 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(64));
         return t.Version == 1;
     }
 
