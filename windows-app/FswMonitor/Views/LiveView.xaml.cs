@@ -29,6 +29,8 @@ public sealed partial class LiveView : UserControl
             new ChartSeries { Name = "T4", Color = Ui.Green, Fill = true, Selector = s => s.T4 });
         CardT5.Configure("TEMPERATURE 5", "°C", Ui.Yellow, S.Samples,
             new ChartSeries { Name = "T5", Color = Ui.Yellow, Fill = true, Selector = s => s.T5 });
+        CardT6.Configure("TEMPERATURE 6", "°C", Ui.Blue, S.Samples,
+            new ChartSeries { Name = "T6", Color = Ui.Blue, Fill = true, Selector = s => s.T6 });
         CardForce.Configure("FORCE", "N", Ui.Blue, S.Samples,
             new ChartSeries { Name = "Force", Color = Ui.Blue, Fill = true, Selector = s => s.Force });
         CardVib.Configure("VIBRATION", "m/s²", Ui.Purple, S.Samples,
@@ -79,7 +81,7 @@ public sealed partial class LiveView : UserControl
 
     void OnReset()
     {
-        foreach (var card in new[] { CardT1, CardT2, CardT3, CardT4, CardT5, CardForce, CardVib })
+        foreach (var card in new[] { CardT1, CardT2, CardT3, CardT4, CardT5, CardT6, CardForce, CardVib })
             card.SetValue("—", " ");
         Overview.Refresh();
     }
@@ -92,6 +94,7 @@ public sealed partial class LiveView : UserControl
         CardT3.SetValue(Ui.F(s.T3), $"Δ {Ui.Signed(s.DT3)} °C");
         CardT4.SetValue(Ui.F(s.T4), $"Δ {Ui.Signed(s.DT4)} °C");
         CardT5.SetValue(Ui.F(s.T5), $"Δ {Ui.Signed(s.DT5)} °C");
+        CardT6.SetValue(Ui.F(s.T6), $"Δ {Ui.Signed(s.DT6)} °C");
         CardForce.SetValue(Ui.F(s.Force), $"max {Ui.F(S.MaxForce)} N");
         CardVib.SetValue(Ui.F(s.Vib, 2), $"X {Ui.F(s.X, 2)} · Y {Ui.F(s.Y, 2)} · Z {Ui.F(s.Z, 2)}");
         Overview.Refresh();
@@ -137,10 +140,10 @@ public sealed partial class LiveView : UserControl
             bool ok = (mask & bit) != 0;
             _chips[key].dot.Fill = Ui.Brush(!S.HasStatus ? Ui.Gray : ok ? Ui.Green : Ui.Red);
         }
-        Chip("ACC", Fsw.BitAccel); Chip("LOAD", Fsw.BitLoad); Chip("T1", Fsw.BitT1); Chip("T2", Fsw.BitT2); Chip("T3", Fsw.BitT3); Chip("T4", Fsw.BitT4); Chip("T5", Fsw.BitT5);
+        Chip("ACC", Fsw.BitAccel); Chip("LOAD", Fsw.BitLoad); Chip("T1", Fsw.BitT1); Chip("T2", Fsw.BitT2); Chip("T3", Fsw.BitT3); Chip("T4", Fsw.BitT4); Chip("T5", Fsw.BitT5); Chip("T6", Fsw.BitT6);
 
         // banner
-        if (connected && S.HasStatus && S.Status.SensorMask != 0x7F)
+        if (connected && S.HasStatus && (S.Status.SensorMask & (Fsw.BitAccel | Fsw.BitLoad)) != (Fsw.BitAccel | Fsw.BitLoad))
         {
             var missing = new List<string>();
             if ((mask & Fsw.BitAccel) == 0) missing.Add("accelerometer");
@@ -150,9 +153,10 @@ public sealed partial class LiveView : UserControl
             if ((mask & Fsw.BitT3) == 0) missing.Add("thermocouple 3");
             if ((mask & Fsw.BitT4) == 0) missing.Add("thermocouple 4");
             if ((mask & Fsw.BitT5) == 0) missing.Add("thermocouple 5");
+            if ((mask & Fsw.BitT6) == 0) missing.Add("thermocouple 6");
             Banner.Severity = InfoBarSeverity.Warning;
             Banner.Title = "Sensor not ready";
-            Banner.Message = string.Join(", ", missing) + ". The firmware needs all four sensors to start an experiment.";
+            Banner.Message = string.Join(", ", missing) + ". Missing required accelerometer or load cell. Thermocouples are optional.";
             Banner.IsOpen = true;
         }
         else if (connected && S.Active == Transport.Bluetooth && S.Ble.Mtu > 0 && S.Ble.Mtu < Fsw.MinMtu)
