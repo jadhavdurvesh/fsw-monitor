@@ -37,15 +37,13 @@ struct FswTelemetry {
   float temp1_change_C;
   float temperature2_C;
   float temp2_change_C;
-  float temperature3_C;
-  float temp3_change_C;
-  float temperature4_C;
-  float temp4_change_C;
-  float temperature5_C;
-  float temp5_change_C;
   float force_N;
   float x_ms2, y_ms2, z_ms2;
   float vibration_resultant_ms2;
+  // New channels are appended so older 44-byte clients still parse the original fields.
+  float temperature3_C, temp3_change_C;
+  float temperature4_C, temp4_change_C;
+  float temperature5_C, temp5_change_C;
 };
 
 // status, 12 bytes, sent every 1 second
