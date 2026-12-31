@@ -13,6 +13,8 @@ public sealed class Sample
     public double RawT1 = double.NaN, RawT2 = double.NaN, RawForce = double.NaN;   // before calibration
     public double Gradient = double.NaN;               // T1 - T2
     public double Rate1 = double.NaN, Rate2 = double.NaN;  // degC / s
+    // Extensible channel registry for future firmware fields.
+    public Dictionary<string, double> Channels { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }
 
 public sealed class ChartSeries
