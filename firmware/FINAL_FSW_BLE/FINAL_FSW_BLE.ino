@@ -1181,6 +1181,7 @@ void bleSendSample(
     float temperature3, float change3,
     float temperature4, float change4,
     float temperature5, float change5,
+    float temperature6, float change6,
     float forceN,
     float x,
     float y,
@@ -1188,8 +1189,8 @@ void bleSendSample(
     float vibration
 ) {
 
-    // packet is 68 bytes so the ATT MTU has to be at least 71
-    if (!bleClientConnected || bleMtu < 71) {
+    // packet is 76 bytes so the ATT MTU has to be at least 79
+    if (!bleClientConnected || bleMtu < 79) {
         return;
     }
 
@@ -1518,6 +1519,7 @@ void readAllSensors() {
         temperature3, deltaTemperature3,
         temperature4, deltaTemperature4,
         temperature5, deltaTemperature5,
+        temperature6, deltaTemperature6,
         forceN,
         x,
         y,
