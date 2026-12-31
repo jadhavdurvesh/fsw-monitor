@@ -197,7 +197,17 @@ public sealed class AppState
             T1 = cT1.Apply(r.T1), T2 = cT2.Apply(r.T2), T3 = r.T3, T4 = r.T4, T5 = r.T5,
             DT1 = r.DT1 * cT1.Gain, DT2 = r.DT2 * cT2.Gain, DT3 = r.DT3, DT4 = r.DT4, DT5 = r.DT5,   // firmware delta is offset-free; only gain applies
             Force = cF.Apply(r.Force),
-            X = r.X, Y = r.Y, Z = r.Z, Vib = r.Vib
+            X = r.X, Y = r.Y, Z = r.Z, Vib = r.Vib,
+            Channels = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["temperature1_C"] = cT1.Apply(r.T1), ["temperature2_C"] = cT2.Apply(r.T2),
+                ["temperature3_C"] = r.T3, ["temperature4_C"] = r.T4, ["temperature5_C"] = r.T5,
+                ["temp1_change_C"] = r.DT1 * cT1.Gain, ["temp2_change_C"] = r.DT2 * cT2.Gain,
+                ["temp3_change_C"] = r.DT3, ["temp4_change_C"] = r.DT4, ["temp5_change_C"] = r.DT5,
+                ["force_N"] = cF.Apply(r.Force), ["x_ms2"] = r.X, ["y_ms2"] = r.Y, ["z_ms2"] = r.Z,
+                ["vibration_resultant_ms2"] = r.Vib, ["raw_temperature1_C"] = r.T1,
+                ["raw_temperature2_C"] = r.T2, ["raw_force_N"] = r.Force
+            }
         };
         Samples.Add(s);
         Analysis.Derive(Samples, Samples.Count - 1);
