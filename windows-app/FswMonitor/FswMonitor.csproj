@@ -34,6 +34,7 @@
     <Page Include="Views/GraphsView.xaml" />
     <Page Include="Views/LiveView.xaml" />
     <Page Include="Views/SessionsView.xaml" />
+    <Page Include="Views/ThermalMapView.xaml" />
   </ItemGroup>
   <!-- Unpackaged WinUI builds generate the app PRI, but the SDK does not
        automatically include it in the publish file list. Add it explicitly. -->
