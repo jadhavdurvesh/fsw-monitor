@@ -16,6 +16,17 @@ public sealed partial class CalibrationCard : UserControl
 
     public CalibrationCard() => InitializeComponent();
 
+    void OnStepChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (StepBox.SelectedItem is ComboBoxItem item && double.TryParse(item.Tag?.ToString(), out var step))
+        {
+            RefA.SmallChange = step;
+            RefB.SmallChange = step;
+            RefA.LargeChange = step * 10;
+            RefB.LargeChange = step * 10;
+        }
+    }
+
     public void Configure(CalChannel ch, string title, string unit, Color accent, Func<Sample, double> raw, Func<Sample, double> cal)
     {
         _ch = ch; _unit = unit; _raw = raw; _cal = cal;
