@@ -18,7 +18,8 @@ public static class SessionExport
         if(values.Length==0) values=new[]{0d,1d};
         double lo=values.Min(),hi=values.Max(); if(hi-lo<1e-9){lo-=1;hi+=1;} double pad=(hi-lo)*.08;lo-=pad;hi+=pad;
         double t0=data.Count>0?data[0].T:0,t1=data.Count>1?data[^1].T:t0+1;if(t1<=t0)t1=t0+1;
-        double X(double x)=>l+(x-t0)/(t1-t0)*(w-l-r),Y(double y)=>t+(hi-y)/(hi-lo)*(h-t-b);
+        double X(double x) => l + (x - t0) / (t1 - t0) * (w - l - r);
+        double Y(double y) => t + (hi - y) / (hi - lo) * (h - t - b);
         string[] colors={"#ea580c","#db2777","#0d9488","#16a34a","#ca8a04","#2563eb","#7c3aed","#0891b2"};
         var s=new StringBuilder($"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><text x=\"{l}\" y=\"28\" font-family=\"Arial\" font-size=\"21\" font-weight=\"bold\">{E(title)}</text>");
         for(int i=0;i<=5;i++){double v=lo+(hi-lo)*i/5,y=Y(v);s.Append($"<path d=\"M{l} {y.ToString("0.##",Inv)} H{w-r}\" stroke=\"#e2e8f0\"/><text x=\"{l-10}\" y=\"{(y+4).ToString("0.##",Inv)}\" text-anchor=\"end\" font-family=\"Arial\" font-size=\"12\" fill=\"#475569\">{F(v)}</text>");}
