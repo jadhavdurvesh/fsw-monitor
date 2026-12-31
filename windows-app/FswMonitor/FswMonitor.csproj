@@ -9,6 +9,7 @@
     <Platforms>x64;x86;ARM64</Platforms>
     <Platform Condition="'$(Platform)' == ''">x64</Platform>
     <UseWinUI>true</UseWinUI>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <EnableMsixTooling>false</EnableMsixTooling>
