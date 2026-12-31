@@ -25,7 +25,7 @@
    </Border>
    <Border Style="{StaticResource CardStyle}">
     <StackPanel Spacing="10">
-     <TextBlock Text="SENSOR LAYOUT & DISTANCES" Style="{StaticResource CardTitle}"/>
+     <TextBlock Text="SENSOR LAYOUT &amp; DISTANCES" Style="{StaticResource CardTitle}"/>
      <TextBlock Text="Set the plate dimensions and each thermocouple's X/Y position in millimetres. These are coordinates measured from the plate's top-left corner. Apply changes to rebuild every frame from the recorded samples; no new experiment is needed." TextWrapping="Wrap" Style="{StaticResource Secondary}" FontSize="12"/>
      <Grid ColumnSpacing="12">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
