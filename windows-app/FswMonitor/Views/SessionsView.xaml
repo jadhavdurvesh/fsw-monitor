@@ -61,7 +61,9 @@
                         </ItemsControl>
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Button Content="Review in Analysis" Style="{StaticResource AccentButtonStyle}" CornerRadius="10" Padding="20,8" Click="OnReview" />
-                            <Button Content="Save a copy…" CornerRadius="10" Padding="18,8" Click="OnSaveCopy" />
+                            <Button Content="Export CSV" CornerRadius="10" Padding="18,8" Click="OnSaveCopy" />
+                            <Button Content="Export report" CornerRadius="10" Padding="18,8" Click="OnExportReport" />
+                            <Button Content="Export graphs" CornerRadius="10" Padding="18,8" Click="OnExportGraphs" />
                             <Button Content="Delete" CornerRadius="10" Padding="18,8" Click="OnDelete" />
                         </StackPanel>
                     </StackPanel>
