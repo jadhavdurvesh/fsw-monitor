@@ -100,6 +100,7 @@ public static class SessionStorage
         };
         File.WriteAllText(Path.ChangeExtension(path, ".json"), JsonSerializer.Serialize(meta, Opt), new UTF8Encoding(true));
         SessionExport.WriteArtifacts(path, list, meta);
+        ThermalExport.WriteArtifacts(path, list);
         return path;
     }
 
