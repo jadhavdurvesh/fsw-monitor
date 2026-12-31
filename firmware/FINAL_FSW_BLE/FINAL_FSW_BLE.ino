@@ -458,6 +458,9 @@ bool sendSensorData(
     float change1,
     float temperature2,
     float change2,
+    float temperature3, float change3,
+    float temperature4, float change4,
+    float temperature5, float change5,
     float forceN,
     float x,
     float y,
@@ -493,6 +496,13 @@ bool sendSensorData(
         payload, "temp2_change_C",
         change2, 2
     );
+
+    addJsonNumber(payload, "temperature3_C", temperature3, 2);
+    addJsonNumber(payload, "temp3_change_C", change3, 2);
+    addJsonNumber(payload, "temperature4_C", temperature4, 2);
+    addJsonNumber(payload, "temp4_change_C", change4, 2);
+    addJsonNumber(payload, "temperature5_C", temperature5, 2);
+    addJsonNumber(payload, "temp5_change_C", change5, 2);
 
     addJsonNumber(
         payload, "force_N",
@@ -1158,6 +1168,9 @@ void bleSendSample(
     float change1,
     float temperature2,
     float change2,
+    float temperature3, float change3,
+    float temperature4, float change4,
+    float temperature5, float change5,
     float forceN,
     float x,
     float y,
@@ -1181,6 +1194,9 @@ void bleSendSample(
     t.temp1_change_C = change1;
     t.temperature2_C = temperature2;
     t.temp2_change_C = change2;
+    t.temperature3_C = temperature3; t.temp3_change_C = change3;
+    t.temperature4_C = temperature4; t.temp4_change_C = change4;
+    t.temperature5_C = temperature5; t.temp5_change_C = change5;
     t.force_N = forceN;
     t.x_ms2 = x;
     t.y_ms2 = y;
@@ -1354,6 +1370,13 @@ void readAllSensors() {
         );
     }
 
+    float temperature3 = readMAX6675(TEMP3_DO, TEMP3_CS);
+    float deltaTemperature3 = isnan(temperature3) ? NAN : fabsf(temperature3 - baselineTemperature3);
+    float temperature4 = readMAX6675(TEMP4_DO, TEMP4_CS);
+    float deltaTemperature4 = isnan(temperature4) ? NAN : fabsf(temperature4 - baselineTemperature4);
+    float temperature5 = readMAX6675(TEMP5_DO, TEMP5_CS);
+    float deltaTemperature5 = isnan(temperature5) ? NAN : fabsf(temperature5 - baselineTemperature5);
+
     // UPDATE MAXIMUM VALUES
     if (
         !isnan(forceN) &&
@@ -1461,6 +1484,9 @@ void readAllSensors() {
         deltaTemperature1,
         temperature2,
         deltaTemperature2,
+        temperature3, deltaTemperature3,
+        temperature4, deltaTemperature4,
+        temperature5, deltaTemperature5,
         forceN,
         x,
         y,
@@ -1475,6 +1501,9 @@ void readAllSensors() {
         deltaTemperature1,
         temperature2,
         deltaTemperature2,
+        temperature3, deltaTemperature3,
+        temperature4, deltaTemperature4,
+        temperature5, deltaTemperature5,
         forceN,
         x,
         y,
