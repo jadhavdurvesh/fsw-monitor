@@ -1211,7 +1211,6 @@ void bleSendSample(
     t.temperature4_C = temperature4; t.temp4_change_C = change4;
     t.temperature5_C = temperature5; t.temp5_change_C = change5;
     t.temperature6_C = temperature6; t.temp6_change_C = change6;
-    t.temperature6_C = temperature6; t.temp6_change_C = change6;
     t.force_N = forceN;
     t.x_ms2 = x;
     t.y_ms2 = y;
