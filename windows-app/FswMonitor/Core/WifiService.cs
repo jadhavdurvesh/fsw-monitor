@@ -245,6 +245,7 @@ public sealed class WifiService
             if (float.IsFinite(t.T3)) mask |= Fsw.BitT3;
             if (float.IsFinite(t.T4)) mask |= Fsw.BitT4;
             if (float.IsFinite(t.T5)) mask |= Fsw.BitT5;
+            if (float.IsFinite(t.T6)) mask |= Fsw.BitT6;
 
             if (!_running || mask != _mask)
             {
