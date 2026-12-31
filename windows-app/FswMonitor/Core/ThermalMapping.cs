@@ -40,8 +40,8 @@ public static class ThermalMapping
     {
         public double ElapsedSeconds { get; set; }
         public DateTime Timestamp { get; set; }
-        public double[] SensorValuesC { get; set; } = Array.Empty<double>();
-        public double[] GridC { get; set; } = Array.Empty<double>();
+        public double?[] SensorValuesC { get; set; } = Array.Empty<double?>();
+        public double?[] GridC { get; set; } = Array.Empty<double?>();
         public int Rows { get; set; }
         public int Columns { get; set; }
     }
@@ -54,7 +54,7 @@ public static class ThermalMapping
         int cols = Math.Clamp(layout.Columns, 3, 201);
         var points = layout.Sensors.Select(p => (Point: p, Value: Read(sample, p.Channel)))
             .Where(x => double.IsFinite(x.Value)).ToArray();
-        var grid = Enumerable.Repeat(double.NaN, rows * cols).ToArray();
+        var grid = new double?[rows * cols];
 
         for (int y = 0; y < rows; y++)
         for (int x = 0; x < cols; x++)
@@ -77,7 +77,11 @@ public static class ThermalMapping
         return new Frame
         {
             ElapsedSeconds = sample.T, Timestamp = sample.Time,
-            SensorValuesC = layout.Sensors.Select(p => Read(sample, p.Channel)).ToArray(),
+            SensorValuesC = layout.Sensors.Select(p =>
+            {
+                double value = Read(sample, p.Channel);
+                return double.IsFinite(value) ? (double?)value : null;
+            }).ToArray(),
             GridC = grid, Rows = rows, Columns = cols
         };
     }
