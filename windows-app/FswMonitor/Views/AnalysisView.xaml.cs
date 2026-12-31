@@ -19,6 +19,9 @@ public sealed partial class AnalysisView : UserControl
         ChartRate.Unit = "°C/s"; ChartRate.Decimals = 2; ChartRate.WindowSeconds = 0;
         ChartRate.Series.Add(new ChartSeries { Name = "T1", Color = Ui.Orange, Selector = s => s.Rate1 });
         ChartRate.Series.Add(new ChartSeries { Name = "T2", Color = Ui.Pink, Selector = s => s.Rate2 });
+        ChartRate.Series.Add(new ChartSeries { Name = "T3", Color = Ui.Teal, Selector = s => s.Rate3 });
+        ChartRate.Series.Add(new ChartSeries { Name = "T4", Color = Ui.Green, Selector = s => s.Rate4 });
+        ChartRate.Series.Add(new ChartSeries { Name = "T5", Color = Ui.Yellow, Selector = s => s.Rate5 });
 
         _loading = true;
         AlarmSwitch.IsOn = S.Settings.AlarmsEnabled;
@@ -101,6 +104,9 @@ public sealed partial class AnalysisView : UserControl
             var last = l[l.Count - 1];
             var r1 = Analysis.Compute(l, 0, s => s.Rate1);
             var r2 = Analysis.Compute(l, 0, s => s.Rate2);
+            var r3 = Analysis.Compute(l, 0, s => s.Rate3);
+            var r4 = Analysis.Compute(l, 0, s => s.Rate4);
+            var r5 = Analysis.Compute(l, 0, s => s.Rate5);
             var g = Analysis.Compute(l, 0, s => s.Gradient);
             int from = Analysis.LowerBound(l, last.T - 30);
             var f30 = Analysis.Compute(l, from, s => s.Force);
@@ -110,6 +116,12 @@ public sealed partial class AnalysisView : UserControl
             ins.Add(new KeyValue { Key = "T1 peak heating rate", Value = $"{Ui.F(r1.Max, 2)} °C/s" });
             ins.Add(new KeyValue { Key = "T2 heating rate now", Value = $"{Ui.Signed(last.Rate2, 2)} °C/s" });
             ins.Add(new KeyValue { Key = "T2 peak heating rate", Value = $"{Ui.F(r2.Max, 2)} °C/s" });
+            ins.Add(new KeyValue { Key = "T3 heating rate now", Value = $"{Ui.Signed(last.Rate3, 2)} °C/s" });
+            ins.Add(new KeyValue { Key = "T3 peak heating rate", Value = $"{Ui.F(r3.Max, 2)} °C/s" });
+            ins.Add(new KeyValue { Key = "T4 heating rate now", Value = $"{Ui.Signed(last.Rate4, 2)} °C/s" });
+            ins.Add(new KeyValue { Key = "T4 peak heating rate", Value = $"{Ui.F(r4.Max, 2)} °C/s" });
+            ins.Add(new KeyValue { Key = "T5 heating rate now", Value = $"{Ui.Signed(last.Rate5, 2)} °C/s" });
+            ins.Add(new KeyValue { Key = "T5 peak heating rate", Value = $"{Ui.F(r5.Max, 2)} °C/s" });
             ins.Add(new KeyValue { Key = "Gradient T1 − T2 now", Value = $"{Ui.Signed(last.Gradient)} °C" });
             ins.Add(new KeyValue { Key = "Largest gradient (|max|)", Value = $"{Ui.F(Math.Max(Math.Abs(g.Max), Math.Abs(g.Min)))} °C" });
             double cv = f30.N > 2 && Math.Abs(f30.Mean) > 0.5 ? f30.Std / Math.Abs(f30.Mean) * 100 : double.NaN;
