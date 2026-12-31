@@ -46,7 +46,7 @@ jobs:
       - name: Build (verbose diagnostics)
         shell: pwsh
         run: |
-          dotnet build windows-app/FswMonitor/FswMonitor.csproj -c Release -p:Platform=x64 -p:UseXamlCompilerExecutable=false --no-restore -v:diag *> windows-build-diagnostic.log
+          dotnet build windows-app/FswMonitor/FswMonitor.csproj -c Release -p:Platform=x64 --no-restore -v:diag *> windows-build-diagnostic.log
           $code = $LASTEXITCODE
           Get-Content windows-build-diagnostic.log | Select-String -Pattern "error |XamlCompiler|XAML|Markup Compiler|Exception|FAILED" -Context 3,6 | Select-Object -Last 300
           exit $code
@@ -73,7 +73,7 @@ jobs:
             windows-app/FswMonitor/obj/x64/Release/net8.0-windows10.0.19041.0/win-x64/output.json
           if-no-files-found: warn
       - name: Publish (ready-to-run folder)
-        run: dotnet publish windows-app/FswMonitor/FswMonitor.csproj -c Release -p:Platform=x64 -p:UseXamlCompilerExecutable=false -r win-x64 --self-contained false -o publish
+        run: dotnet publish windows-app/FswMonitor/FswMonitor.csproj -c Release -p:Platform=x64 -r win-x64 --self-contained false -o publish
       - name: Zip
         shell: pwsh
         run: Compress-Archive -Path publish\* -DestinationPath FswMonitor-win-x64.zip
