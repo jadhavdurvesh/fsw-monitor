@@ -139,8 +139,16 @@
                                 <DataTemplate x:DataType="core:EventItem">
                                     <Grid ColumnSpacing="10" Padding="0,4">
                                         <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
+                                            
                                         </Grid.ColumnDefinitions>
                                         <Ellipse Width="8" Height="8" Fill="{x:Bind Dot}" VerticalAlignment="Top" Margin="0,6,0,0" />
                                         <StackPanel Grid.Column="1">
