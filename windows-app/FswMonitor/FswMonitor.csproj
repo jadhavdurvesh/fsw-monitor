@@ -11,6 +11,7 @@
     <UseWinUI>true</UseWinUI>
     <EnableDefaultPageItems>false</EnableDefaultPageItems>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <ProjectPriFileName>resources.pri</ProjectPriFileName>
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <EnableMsixTooling>false</EnableMsixTooling>
@@ -22,17 +23,17 @@
   <PropertyGroup Condition="'$(Platform)' == 'x64'"><RuntimeIdentifier>win-x64</RuntimeIdentifier></PropertyGroup>
   <PropertyGroup Condition="'$(Platform)' == 'x86'"><RuntimeIdentifier>win-x86</RuntimeIdentifier></PropertyGroup>
   <PropertyGroup Condition="'$(Platform)' == 'ARM64'"><RuntimeIdentifier>win-arm64</RuntimeIdentifier></PropertyGroup>
-  <!-- Explicitly register WinUI XAML resources so unpackaged publishing includes them in the PRI. -->
+  <!-- Register WinUI XAML resources with a PRI name recognized by unpackaged WinUI apps. -->
   <ItemGroup>
     <ApplicationDefinition Include="App.xaml" />
     <Page Include="MainWindow.xaml" />
-    <Page Include="Controls\\CalibrationCard.xaml" />
-    <Page Include="Controls\\MetricCard.xaml" />
-    <Page Include="Views\\AnalysisView.xaml" />
-    <Page Include="Views\\CalibrationView.xaml" />
-    <Page Include="Views\\GraphsView.xaml" />
-    <Page Include="Views\\LiveView.xaml" />
-    <Page Include="Views\\SessionsView.xaml" />
+    <Page Include="Controls/CalibrationCard.xaml" />
+    <Page Include="Controls/MetricCard.xaml" />
+    <Page Include="Views/AnalysisView.xaml" />
+    <Page Include="Views/CalibrationView.xaml" />
+    <Page Include="Views/GraphsView.xaml" />
+    <Page Include="Views/LiveView.xaml" />
+    <Page Include="Views/SessionsView.xaml" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260209005" />
