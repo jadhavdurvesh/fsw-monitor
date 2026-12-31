@@ -127,9 +127,10 @@ public static class ThermalExport
         for (int y = 0; y < f.Rows; y++)
         for (int x = 0; x < f.Columns; x++)
         {
-            double value = f.GridC[y * f.Columns + x];
+            double? value = f.GridC[y * f.Columns + x];
             string F(double v) => double.IsFinite(v) ? v.ToString("R", Inv) : "";
-            w.WriteLine($"{f.Timestamp.ToString("o", Inv)},{F(f.ElapsedSeconds)},{y},{x},{F(x * layout.PlateLengthMm / (f.Columns - 1))},{F(y * layout.PlateWidthMm / (f.Rows - 1))},{F(value)}");
+            string FV(double? v) => v.HasValue ? F(v.Value) : "";
+            w.WriteLine($"{f.Timestamp.ToString("o", Inv)},{F(f.ElapsedSeconds)},{y},{x},{F(x * layout.PlateLengthMm / (f.Columns - 1))},{F(y * layout.PlateWidthMm / (f.Rows - 1))},{FV(value)}");
         }
     }
 
