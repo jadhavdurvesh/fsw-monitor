@@ -48,6 +48,17 @@ public static class ThermalMapping
 
     public static Layout DefaultLayout() => new();
 
+    public static Layout LoadLayout()
+    {
+        var layout = Storage.LoadJson<Layout>("thermal-layout.json");
+        if (layout.Sensors == null || layout.Sensors.Count == 0) layout = DefaultLayout();
+        layout.PlateLengthMm = Math.Max(1, layout.PlateLengthMm);
+        layout.PlateWidthMm = Math.Max(1, layout.PlateWidthMm);
+        return layout;
+    }
+
+    public static void SaveLayout(Layout layout) => Storage.SaveJson("thermal-layout.json", layout);
+
     public static Frame BuildFrame(Sample sample, Layout layout)
     {
         int rows = Math.Clamp(layout.Rows, 3, 201);
@@ -104,7 +115,7 @@ public static class ThermalExport
         if (samples.Count == 0) return;
         var dir = Path.Combine(Path.GetDirectoryName(csvPath)!, Path.GetFileNameWithoutExtension(csvPath) + "_thermal");
         Directory.CreateDirectory(dir);
-        var layout = ThermalMapping.DefaultLayout();
+        var layout = ThermalMapping.LoadLayout();
         var frames = samples.Select(s => ThermalMapping.BuildFrame(s, layout)).ToList();
 
         File.WriteAllText(Path.Combine(dir, "layout.json"), JsonSerializer.Serialize(layout, JsonOptions), new UTF8Encoding(true));
