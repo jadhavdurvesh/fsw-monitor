@@ -29,8 +29,8 @@ public static class SessionExport
     static List<(string Name,Func<Sample,double> Get)> BuiltIn(string group, IReadOnlyList<Sample> data)
     {
         var all=new List<(string,Func<Sample,double>)>();
-        if(group=="Temperature"){all.AddRange(new[]{("T1",(Func<Sample,double>)(s=>s.T1)),("T2",s=>s.T2),("T3",s=>s.T3),("T4",s=>s.T4),("T5",s=>s.T5)});}
-        else if(group=="Temperature change"){all.AddRange(new[]{("ΔT1",(Func<Sample,double>)(s=>s.DT1)),("ΔT2",s=>s.DT2),("ΔT3",s=>s.DT3),("ΔT4",s=>s.DT4),("ΔT5",s=>s.DT5)});}
+        if(group=="Temperature"){all.Add(("T1",s=>s.T1));all.Add(("T2",s=>s.T2));all.Add(("T3",s=>s.T3));all.Add(("T4",s=>s.T4));all.Add(("T5",s=>s.T5));}
+        else if(group=="Temperature change"){all.Add(("ΔT1",s=>s.DT1));all.Add(("ΔT2",s=>s.DT2));all.Add(("ΔT3",s=>s.DT3));all.Add(("ΔT4",s=>s.DT4));all.Add(("ΔT5",s=>s.DT5));}
         else if(group=="Force and vibration"){all.Add(("Force",s=>s.Force));all.Add(("Vibration",s=>s.Vib));}
         else if(group=="Acceleration"){all.Add(("X",s=>s.X));all.Add(("Y",s=>s.Y));all.Add(("Z",s=>s.Z));}
         if(group=="Additional channels")
