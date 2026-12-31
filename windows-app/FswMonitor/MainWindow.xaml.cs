@@ -49,6 +49,7 @@ public sealed partial class MainWindow : Window
         "Live" => new LiveView(),
         "Graphs" => new GraphsView(),
         "Analysis" => new AnalysisView(),
+        "ThermalMap" => new ThermalMapView(),
         "Calibration" => new CalibrationView(),
         "Sessions" => new SessionsView(),
         _ => throw new ArgumentOutOfRangeException(nameof(tag), tag, "Unknown page.")
@@ -56,7 +57,7 @@ public sealed partial class MainWindow : Window
 
     void Show(string tag)
     {
-        if (tag is not ("Live" or "Graphs" or "Analysis" or "Calibration" or "Sessions"))
+        if (tag is not ("Live" or "Graphs" or "Analysis" or "ThermalMap" or "Calibration" or "Sessions"))
             return;
 
         try
