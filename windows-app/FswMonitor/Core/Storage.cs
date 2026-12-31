@@ -60,6 +60,7 @@ public sealed class SessionMetadata
 /// <summary>CSV is the portable tabular format. Columns are the union of all registered channels in a session.</summary>
 public static class SessionStorage
 {
+    static readonly JsonSerializerOptions Opt = new() { WriteIndented = true };
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     static readonly string[] BaseCols = { "timestamp", "elapsed_s", "temperature1_C", "temp1_change_C", "temperature2_C", "temp2_change_C",
         "temperature3_C", "temp3_change_C", "temperature4_C", "temp4_change_C", "temperature5_C", "temp5_change_C",
