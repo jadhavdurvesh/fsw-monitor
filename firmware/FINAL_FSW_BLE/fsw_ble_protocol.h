@@ -24,7 +24,6 @@
 #define FSW_BIT_T3    0x10
 #define FSW_BIT_T4    0x20
 #define FSW_BIT_T5    0x40
-#define FSW_BIT_T6    0x80
 
 #pragma pack(push, 1)
 
@@ -45,7 +44,6 @@ struct FswTelemetry {
   float temperature3_C, temp3_change_C;
   float temperature4_C, temp4_change_C;
   float temperature5_C, temp5_change_C;
-  float temperature6_C, temp6_change_C;
 };
 
 // status, 12 bytes, sent every 1 second
@@ -62,5 +60,5 @@ struct FswStatus {
 
 #pragma pack(pop)
 
-static_assert(sizeof(FswTelemetry) == 76, "FswTelemetry must be 76 bytes");
+static_assert(sizeof(FswTelemetry) == 68, "FswTelemetry must be 68 bytes");
 static_assert(sizeof(FswStatus) == 12, "FswStatus must be 12 bytes");
