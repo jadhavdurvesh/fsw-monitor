@@ -5,7 +5,6 @@
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>FswMonitor</RootNamespace>
     <AssemblyName>FswMonitor</AssemblyName>
-    <LocalAssembly>$(TargetPath)</LocalAssembly>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Platforms>x64;x86;ARM64</Platforms>
     <Platform Condition="'$(Platform)' == ''">x64</Platform>
