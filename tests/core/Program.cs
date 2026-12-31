@@ -5,7 +5,7 @@ bool Near(double a, double b, double tol = 1e-6) => Math.Abs(a - b) <= tol;
 
 // --- protocol vs the real C struct bytes
 var tb = File.ReadAllBytes("telem.bin");
-Check("telemetry size 68", tb.Length == 68, $"(got {tb.Length})");
+Check("telemetry size 76", tb.Length == 76, $"(got {tb.Length})");
 Check("telemetry parses", Fsw.TryParseTelemetry(tb, out var t));
 Check("version/running/seq", t.Version == 1 && t.Running == 1 && t.Seq == 513);
 Check("elapsed_ms", t.ElapsedMs == 123456);
@@ -17,6 +17,7 @@ Check("xyz+vib", Near(t.X, .25) && Near(t.Y, .5) && Near(t.Z, .75) && Near(t.Vib
 Check("T3-T5 appended channels", Near(t.T3, 0) && Near(t.DT3, 0) &&
     Near(t.T4, 0) && Near(t.DT4, 0) &&
     Near(t.T5, 0) && Near(t.DT5, 0));
+Check("T6 appended channel", Near(t.T6, 612.5) && Near(t.DT6, 6.25));
 Check("short packet rejected", !Fsw.TryParseTelemetry(new byte[20], out _));
 var bad = (byte[])tb.Clone(); bad[0] = 9;
 Check("wrong version rejected", !Fsw.TryParseTelemetry(bad, out _));
