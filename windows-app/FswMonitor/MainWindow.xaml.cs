@@ -14,24 +14,35 @@ public sealed partial class MainWindow : Window
 
     public MainWindow()
     {
-        InitializeComponent();
-        Instance = this;
+        StartupLog.Write("MainWindow constructor entered.");
+        try
+        {
+            InitializeComponent();
+            StartupLog.Write("MainWindow XAML initialized.");
+            Instance = this;
 
-        // XAML no longer selects a navigation item during InitializeComponent.
-        // Show the default page only after every page control has been created.
-        Show("Live");
+            Show("Live");
+            StartupLog.Write("Default Live page selected.");
 
-        Title = "FSW Monitor";
-        ExtendsContentIntoTitleBar = true;
-        SetTitleBar(TitleBarArea);
-        SystemBackdrop = new MicaBackdrop();
-        AppWindow.Resize(new SizeInt32(1440, 920));
-        AppWindow.TitleBar.ButtonBackgroundColor = Colors.Transparent;
-        AppWindow.TitleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
+            Title = "FSW Monitor";
+            ExtendsContentIntoTitleBar = true;
+            SetTitleBar(TitleBarArea);
+            SystemBackdrop = new MicaBackdrop();
+            AppWindow.Resize(new SizeInt32(1440, 920));
+            AppWindow.TitleBar.ButtonBackgroundColor = Colors.Transparent;
+            AppWindow.TitleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
+            StartupLog.Write("Window chrome configured.");
 
-        S.Init(DispatcherQueue);
-        S.StateChanged += RefreshSidebar;
-        RefreshSidebar();
+            S.Init(DispatcherQueue);
+            S.StateChanged += RefreshSidebar;
+            RefreshSidebar();
+            StartupLog.Write("AppState initialized; startup complete.");
+        }
+        catch (Exception ex)
+        {
+            StartupLog.Write("MainWindow constructor failed.", ex);
+            throw;
+        }
     }
 
     void OnNavChanged(object sender, SelectionChangedEventArgs e)
@@ -42,8 +53,6 @@ public sealed partial class MainWindow : Window
 
     void Show(string tag)
     {
-        // Ignore unknown tags and guard against navigation events raised while
-        // XAML is still constructing the page controls.
         if (LiveV is null || GraphsV is null || AnalysisV is null ||
             CalibrationV is null || SessionsV is null)
             return;
