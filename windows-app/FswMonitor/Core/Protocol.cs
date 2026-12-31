@@ -11,9 +11,9 @@ public static class Fsw
     public static readonly Guid Status = new("f5a10004-8e1b-4c3a-9b7e-5f5e0d1a0001");
 
     public const byte CmdReady = 0x01, CmdStop = 0x02, CmdStatus = 0x03;
-    public const int TelemetrySize = 76, StatusSize = 12, MinMtu = 79;
+    public const int TelemetrySize = 68, StatusSize = 12, MinMtu = 71;
 
-    public const byte BitAccel = 0x01, BitLoad = 0x02, BitT1 = 0x04, BitT2 = 0x08, BitT3 = 0x10, BitT4 = 0x20, BitT5 = 0x40, BitT6 = 0x80;
+    public const byte BitAccel = 0x01, BitLoad = 0x02, BitT1 = 0x04, BitT2 = 0x08, BitT3 = 0x10, BitT4 = 0x20, BitT5 = 0x40;
 
     public static bool TryParseTelemetry(ReadOnlySpan<byte> b, out RawTelemetry t)
     {
@@ -38,8 +38,6 @@ public static class Fsw
         t.DT4 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(56));
         t.T5 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(60));
         t.DT5 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(64));
-        t.T6 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(68));
-        t.DT6 = BinaryPrimitives.ReadSingleLittleEndian(b.Slice(72));
         return t.Version == 1;
     }
 
@@ -64,7 +62,7 @@ public struct RawTelemetry
     public byte Version, Running;
     public ushort Seq;
     public uint ElapsedMs;
-    public float T1, DT1, T2, DT2, T3, DT3, T4, DT4, T5, DT5, T6, DT6, Force, X, Y, Z, Vib;
+    public float T1, DT1, T2, DT2, T3, DT3, T4, DT4, T5, DT5, Force, X, Y, Z, Vib;
 }
 
 public struct DeviceStatus
