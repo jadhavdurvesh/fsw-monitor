@@ -8,6 +8,7 @@
 #include "HX711.h"
 #include <math.h>
 #include <NimBLEDevice.h>        // bluetooth library (NimBLE-Arduino)
+#include <esp_mac.h>              // ESP32 MAC address API
 #include "fsw_ble_protocol.h"    // packet formats for bluetooth
 
 // ==================================================
@@ -812,7 +813,7 @@ void captureBaseline() {
     // TEMPERATURE BASELINES
     Serial.println("\nCAPTURING TEMPERATURE BASELINES");
 
-    float temp1Sum = 0;
+    float temp1Sum = 0, temp2Sum = 0, temp3Sum = 0, temp4Sum = 0, temp5Sum = 0;
 
     int valid1 = 0, valid2 = 0, valid3 = 0, valid4 = 0, valid5 = 0;
 
