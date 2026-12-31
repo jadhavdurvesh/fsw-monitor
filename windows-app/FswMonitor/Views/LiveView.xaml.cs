@@ -156,7 +156,7 @@ public sealed partial class LiveView : UserControl
             if ((mask & Fsw.BitT6) == 0) missing.Add("thermocouple 6");
             Banner.Severity = InfoBarSeverity.Warning;
             Banner.Title = "Sensor not ready";
-            Banner.Message = string.Join(", ", missing) + ". Missing required accelerometer or load cell. Thermocouples are optional.";
+            Banner.Message = string.Join(", ", missing) + ". Connect the accelerometer and load cell to start; thermocouples are optional.";
             Banner.IsOpen = true;
         }
         else if (connected && S.Active == Transport.Bluetooth && S.Ble.Mtu > 0 && S.Ble.Mtu < Fsw.MinMtu)
