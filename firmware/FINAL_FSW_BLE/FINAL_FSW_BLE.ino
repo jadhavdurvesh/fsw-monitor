@@ -46,6 +46,12 @@ bool serverConfigured = false;
 // MAX6675 SENSOR 2
 #define TEMP2_DO 23
 #define TEMP2_CS 17
+#define TEMP3_DO 32
+#define TEMP3_CS 16
+#define TEMP4_DO 33
+#define TEMP4_CS 25
+#define TEMP5_DO 34
+#define TEMP5_CS 13
 
 // Shared MAX6675 clock
 #define TEMP_CLK 18
@@ -93,6 +99,7 @@ bool accelReady = false;
 bool loadReady = false;
 bool temp1Ready = false;
 bool temp2Ready = false;
+bool temp3Ready = false, temp4Ready = false, temp5Ready = false;
 
 bool baselineCaptured = false;
 bool measurementRunning = false;
@@ -107,6 +114,7 @@ float baselineZ = 0;
 
 float baselineTemperature1 = 0;
 float baselineTemperature2 = 0;
+float baselineTemperature3 = 0, baselineTemperature4 = 0, baselineTemperature5 = 0;
 
 // ==================================================
 // 9. MAXIMUM VALUES
@@ -117,6 +125,7 @@ float maxVibration = 0;
 
 float maxTemperatureChange1 = 0;
 float maxTemperatureChange2 = 0;
+float maxTemperatureChange3 = 0, maxTemperatureChange4 = 0, maxTemperatureChange5 = 0;
 
 // ==================================================
 // 10. EXPERIMENT TIMING
@@ -165,6 +174,9 @@ float readMAX6675(int dataPin, int selectPin) {
     // Deselect both MAX6675 modules
     digitalWrite(TEMP1_CS, HIGH);
     digitalWrite(TEMP2_CS, HIGH);
+    digitalWrite(TEMP3_CS, HIGH);
+    digitalWrite(TEMP4_CS, HIGH);
+    digitalWrite(TEMP5_CS, HIGH);
 
     // Select required sensor
     digitalWrite(selectPin, LOW);
@@ -626,14 +638,23 @@ void initializeSensors() {
 
     pinMode(TEMP1_CS, OUTPUT);
     pinMode(TEMP2_CS, OUTPUT);
+    pinMode(TEMP3_CS, OUTPUT);
+    pinMode(TEMP4_CS, OUTPUT);
+    pinMode(TEMP5_CS, OUTPUT);
 
     pinMode(TEMP1_DO, INPUT);
     pinMode(TEMP2_DO, INPUT);
+    pinMode(TEMP3_DO, INPUT);
+    pinMode(TEMP4_DO, INPUT);
+    pinMode(TEMP5_DO, INPUT);
 
     digitalWrite(TEMP_CLK, LOW);
 
     digitalWrite(TEMP1_CS, HIGH);
     digitalWrite(TEMP2_CS, HIGH);
+    digitalWrite(TEMP3_CS, HIGH);
+    digitalWrite(TEMP4_CS, HIGH);
+    digitalWrite(TEMP5_CS, HIGH);
 
     delay(300);
 
@@ -683,6 +704,10 @@ void initializeSensors() {
         Serial.println("MAX6675 SENSOR 2: FAILED");
     }
 
+    temp3Ready = !isnan(readMAX6675(TEMP3_DO, TEMP3_CS));
+    temp4Ready = !isnan(readMAX6675(TEMP4_DO, TEMP4_CS));
+    temp5Ready = !isnan(readMAX6675(TEMP5_DO, TEMP5_CS));
+
     // FINAL REPORT
     Serial.println("\n================================");
     Serial.println("FOUR SENSOR COMMUNICATION REPORT");
@@ -726,7 +751,7 @@ void captureBaseline() {
         !accelReady ||
         !loadReady ||
         !temp1Ready ||
-        !temp2Ready
+        !temp2Ready || !temp3Ready || !temp4Ready || !temp5Ready
     ) {
 
         Serial.println(
@@ -782,10 +807,9 @@ void captureBaseline() {
     Serial.println("\nCAPTURING TEMPERATURE BASELINES");
 
     float temp1Sum = 0;
-    float temp2Sum = 0;
+    float temp2Sum = 0, temp3Sum = 0, temp4Sum = 0, temp5Sum = 0;
 
-    int valid1 = 0;
-    int valid2 = 0;
+    int valid1 = 0, valid2 = 0, valid3 = 0, valid4 = 0, valid5 = 0;
 
     for (int i = 0; i < TEMP_BASELINE_SAMPLES; i++) {
 
@@ -794,25 +818,25 @@ void captureBaseline() {
             TEMP1_CS
         );
 
-        float t2 = readMAX6675(
-            TEMP2_DO,
-            TEMP2_CS
-        );
+        float t2 = readMAX6675(TEMP2_DO, TEMP2_CS);
+        float t3 = readMAX6675(TEMP3_DO, TEMP3_CS);
+        float t4 = readMAX6675(TEMP4_DO, TEMP4_CS);
+        float t5 = readMAX6675(TEMP5_DO, TEMP5_CS);
 
         if (!isnan(t1)) {
             temp1Sum += t1;
             valid1++;
         }
 
-        if (!isnan(t2)) {
-            temp2Sum += t2;
-            valid2++;
-        }
+        if (!isnan(t2)) { temp2Sum += t2; valid2++; }
+        if (!isnan(t3)) { temp3Sum += t3; valid3++; }
+        if (!isnan(t4)) { temp4Sum += t4; valid4++; }
+        if (!isnan(t5)) { temp5Sum += t5; valid5++; }
 
         delay(250);
     }
 
-    if (valid1 == 0 || valid2 == 0) {
+    if (valid1 == 0 || valid2 == 0 || valid3 == 0 || valid4 == 0 || valid5 == 0) {
 
         Serial.println("TEMPERATURE BASELINE FAILED");
         return;
@@ -820,6 +844,9 @@ void captureBaseline() {
 
     baselineTemperature1 = temp1Sum / valid1;
     baselineTemperature2 = temp2Sum / valid2;
+    baselineTemperature3 = temp3Sum / valid3;
+    baselineTemperature4 = temp4Sum / valid4;
+    baselineTemperature5 = temp5Sum / valid5;
 
     // DISPLAY BASELINES
     Serial.println("\n========== BASELINE ==========");
@@ -1107,7 +1134,10 @@ void bleNotifyStatus() {
         (accelReady ? FSW_BIT_ACCEL : 0) |
         (loadReady  ? FSW_BIT_LOAD  : 0) |
         (temp1Ready ? FSW_BIT_T1    : 0) |
-        (temp2Ready ? FSW_BIT_T2    : 0);
+        (temp2Ready ? FSW_BIT_T2    : 0) |
+        (temp3Ready ? FSW_BIT_T3    : 0) |
+        (temp4Ready ? FSW_BIT_T4    : 0) |
+        (temp5Ready ? FSW_BIT_T5    : 0);
 
     s.wifiConnected = (WiFi.status() == WL_CONNECTED) ? 1 : 0;
     s.uptime_s = millis() / 1000;
@@ -1135,8 +1165,8 @@ void bleSendSample(
     float vibration
 ) {
 
-    // packet is 44 bytes so the mtu has to be at least 47
-    if (!bleClientConnected || bleMtu < 47) {
+    // packet is 68 bytes so the ATT MTU has to be at least 71
+    if (!bleClientConnected || bleMtu < 71) {
         return;
     }
 
