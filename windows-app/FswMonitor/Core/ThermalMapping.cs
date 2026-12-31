@@ -92,7 +92,7 @@ public static class ThermalMapping
 
 public static class ThermalExport
 {
-    static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+    static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     public static void WriteArtifacts(string csvPath, IReadOnlyList<Sample> samples)
@@ -153,7 +153,7 @@ const frames=data.frames;seek.max=Math.max(0,frames.length-1);
 const vals=frames.flatMap(f=>f.sensorValuesC.filter(Number.isFinite));
 const lo=vals.length?Math.min(...vals):0,hi=vals.length?Math.max(...vals):1;
 const palette=[[24,60,186],[8,169,196],[40,180,90],[242,213,60],[237,101,43],[199,25,38]];
-function color(v){let t=hi===lo?.5:(v-lo)/(hi-lo);t=Math.max(0,Math.min(1,t));let z=t*(palette.length-1),i=Math.min(palette.length-2,Math.floor(z)),a=z-i;return palette[i].map((n,k)=>Math.round(n+(palette[i+1][k]-n)*a));}
+function color(v){let t=hi === lo ? 0.5 : (v-lo)/(hi-lo);t=Math.max(0,Math.min(1,t));let z=t*(palette.length-1),i=Math.min(palette.length-2,Math.floor(z)),a=z-i;return palette[i].map((n,k)=>Math.round(n+(palette[i+1][k]-n)*a));}
 function render(n){const f=frames[n];if(!f)return;const cellW=canvas.width/f.columns,cellH=canvas.height/f.rows;for(let y=0;y<f.rows;y++)for(let x=0;x<f.columns;x++){const v=f.gridC[y*f.columns+x];if(Number.isFinite(v)){const c=color(v);ctx.fillStyle='rgb('+c.join(',')+')';ctx.fillRect(x*cellW,y*cellH,Math.ceil(cellW),Math.ceil(cellH));}else{ctx.fillStyle='#30343a';ctx.fillRect(x*cellW,y*cellH,Math.ceil(cellW),Math.ceil(cellH));}}
 ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;data.frames[n].sensorValuesC.forEach((v,i)=>{const s=layoutSensors[i];if(!s)return;const x=s.xMm/data.plateLengthMm*canvas.width,y=s.yMm/data.plateWidthMm*canvas.height;ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fillStyle='#0b1825';ctx.fill();ctx.stroke();ctx.fillStyle='white';ctx.font='bold 14px Segoe UI';ctx.fillText(s.id,x+10,y-8);});
 seek.value=n;info.textContent='Frame '+(n+1)+' / '+frames.length+' · '+f.elapsedSeconds.toFixed(2)+' s · '+new Date(f.timestamp).toLocaleString();}
