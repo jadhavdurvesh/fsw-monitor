@@ -277,6 +277,9 @@ public sealed class AppState
         if (!Settings.AlarmsEnabled) return;
         Check("T1", s.T1, Settings.MaxT1, "°C");
         Check("T2", s.T2, Settings.MaxT2, "°C");
+        Check("T3", s.T3, Settings.MaxT3, "°C");
+        Check("T4", s.T4, Settings.MaxT4, "°C");
+        Check("T5", s.T5, Settings.MaxT5, "°C");
         Check("Force", s.Force, Settings.MaxForce, "N");
         Check("Vibration", s.Vib, Settings.MaxVib, "m/s²");
     }
