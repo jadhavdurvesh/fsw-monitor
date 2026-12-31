@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace FswMonitor.Core;
 
-public enum CalChannel { T1, T2, T3, T4, T5, Force }
+public enum CalChannel { T1, T2, T3, T4, T5, T6, Force }
 
 public sealed class ChannelCal
 {
@@ -35,6 +35,7 @@ public sealed class CalibrationData
     public ChannelCal T3 { get; set; } = new();
     public ChannelCal T4 { get; set; } = new();
     public ChannelCal T5 { get; set; } = new();
+    public ChannelCal T6 { get; set; } = new();
     public ChannelCal Force { get; set; } = new();
     public List<CalHistoryEntry> History { get; set; } = new();
 }
@@ -45,8 +46,8 @@ public static class Calibration
     public static event Action? Changed;
     public static event Action<CalHistoryEntry>? EntryAdded;   // for the shared database later
 
-    public static ChannelCal Get(CalChannel c) => c switch { CalChannel.T1 => Data.T1, CalChannel.T2 => Data.T2, CalChannel.T3 => Data.T3, CalChannel.T4 => Data.T4, CalChannel.T5 => Data.T5, _ => Data.Force };
-    public static string Name(CalChannel c) => c switch { CalChannel.T1 => "Temperature 1", CalChannel.T2 => "Temperature 2", CalChannel.T3 => "Temperature 3", CalChannel.T4 => "Temperature 4", CalChannel.T5 => "Temperature 5", _ => "Force" };
+    public static ChannelCal Get(CalChannel c) => c switch { CalChannel.T1 => Data.T1, CalChannel.T2 => Data.T2, CalChannel.T3 => Data.T3, CalChannel.T4 => Data.T4, CalChannel.T5 => Data.T5, CalChannel.T6 => Data.T6, _ => Data.Force };
+    public static string Name(CalChannel c) => c switch { CalChannel.T1 => "Temperature 1", CalChannel.T2 => "Temperature 2", CalChannel.T3 => "Temperature 3", CalChannel.T4 => "Temperature 4", CalChannel.T5 => "Temperature 5", CalChannel.T6 => "Temperature 6", _ => "Force" };
 
     public static bool TwoPoint(double rawA, double refA, double rawB, double refB, out double gain, out double offset, out string error)
     {
