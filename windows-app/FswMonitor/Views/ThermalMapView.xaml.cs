@@ -68,8 +68,9 @@ public sealed partial class ThermalMapView : UserControl
         foreach (var p in _layout.Sensors)
         {
             var marker = new Border { Background = new SolidColorBrush(Colors.Black), BorderBrush = new SolidColorBrush(Colors.White), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(14), Width = 28, Height = 28, Child = new TextBlock { Text = p.Id, Foreground = new SolidColorBrush(Colors.White), FontSize = 10, FontWeight = Microsoft.UI.Text.FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
-            marker.HorizontalAlignment = HorizontalAlignment.Left; marker.VerticalAlignment = VerticalAlignment.Top;
-            marker.Margin = new Thickness(p.Xmm / _layout.PlateLengthMm * 1000 - 14, p.Ymm / _layout.PlateWidthMm * 420 - 14, 0, 0);
+            marker.HorizontalAlignment = HorizontalAlignment.Center; marker.VerticalAlignment = VerticalAlignment.Center;
+            Grid.SetRow(marker, Math.Clamp((int)Math.Round(p.Ymm / _layout.PlateWidthMm * (f.Rows - 1)), 0, f.Rows - 1));
+            Grid.SetColumn(marker, Math.Clamp((int)Math.Round(p.Xmm / _layout.PlateLengthMm * (f.Columns - 1)), 0, f.Columns - 1));
             MapGrid.Children.Add(marker);
         }
         Timeline.Value = _index;
