@@ -227,6 +227,9 @@ public sealed class WifiService
                 ElapsedMs = (uint)Math.Max(0, double.IsFinite(N("elapsed_ms")) ? N("elapsed_ms") : 0),
                 T1 = (float)N("temperature1_C"), DT1 = (float)N("temp1_change_C"),
                 T2 = (float)N("temperature2_C"), DT2 = (float)N("temp2_change_C"),
+                T3 = (float)N("temperature3_C"), DT3 = (float)N("temp3_change_C"),
+                T4 = (float)N("temperature4_C"), DT4 = (float)N("temp4_change_C"),
+                T5 = (float)N("temperature5_C"), DT5 = (float)N("temp5_change_C"),
                 Force = (float)N("force_N"),
                 X = (float)N("x_ms2"), Y = (float)N("y_ms2"), Z = (float)N("z_ms2"),
                 Vib = (float)N("vibration_resultant_ms2")
@@ -238,6 +241,9 @@ public sealed class WifiService
             if (float.IsFinite(t.Force)) mask |= Fsw.BitLoad;
             if (float.IsFinite(t.T1)) mask |= Fsw.BitT1;
             if (float.IsFinite(t.T2)) mask |= Fsw.BitT2;
+            if (float.IsFinite(t.T3)) mask |= Fsw.BitT3;
+            if (float.IsFinite(t.T4)) mask |= Fsw.BitT4;
+            if (float.IsFinite(t.T5)) mask |= Fsw.BitT5;
 
             if (!_running || mask != _mask)
             {
