@@ -79,7 +79,13 @@ public sealed partial class LiveView : UserControl
 
     void OnReset()
     {
-            card.SetValue("—", " ");
+        CardT1.SetValue("—", " ");
+        CardT2.SetValue("—", " ");
+        CardT3.SetValue("—", " ");
+        CardT4.SetValue("—", " ");
+        CardT5.SetValue("—", " ");
+        CardForce.SetValue("—", " ");
+        CardVib.SetValue("—", " ");
         Overview.Refresh();
     }
 
