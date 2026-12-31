@@ -26,8 +26,15 @@
             </Grid>
 
             <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="20,14">
-                <TextBlock TextWrapping="Wrap" FontSize="13" Style="{StaticResource Secondary}"
-                           Text="How it works: with the device streaming, hold the sensor at a known condition, enter the true reference value, press Capture (averages ~4 s of raw readings). Repeat at a second condition, then Apply 2-point. Examples — temperature: ice bath (0 °C) and boiling water or a reference thermometer; force: no load (0 N) and a known weight (mass × 9.81). Calibration is applied in this app to every new sample and stored with a history. The ESP32 firmware is not modified. Note: the firmware reports force as an absolute value and re-tares at every Start, so capture the no-load point after Start." />
+                <StackPanel Spacing="10">
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Style="{StaticResource Secondary}"
+                               Text="Calibration uses live readings. Capture two known reference points for a two-point calibration, or use Zero only for offset correction. The software zero below subtracts the current load-cell reading from subsequent processed force values; raw force is preserved in reports." />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="Zero load cell" Click="OnZeroLoadCell" Style="{StaticResource AccentButtonStyle}" CornerRadius="9"/>
+                        <Button Content="Clear zero" Click="OnClearLoadCellZero" CornerRadius="9"/>
+                        <TextBlock x:Name="ForceZeroText" VerticalAlignment="Center" Style="{StaticResource Secondary}"/>
+                    </StackPanel>
+                </StackPanel>
             </Border>
 
             <Grid Grid.Row="2" ColumnSpacing="16">
