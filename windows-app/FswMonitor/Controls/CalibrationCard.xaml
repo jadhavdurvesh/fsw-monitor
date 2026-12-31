@@ -32,16 +32,6 @@
                 </StackPanel>
             </Grid>
 
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock Text="Reference adjustment step" VerticalAlignment="Center" FontSize="12" Style="{StaticResource Secondary}"/>
-                <ComboBox x:Name="StepBox" Width="100" SelectedIndex="1" SelectionChanged="OnStepChanged">
-                    <ComboBoxItem Content="0.1 °C" Tag="0.1"/>
-                    <ComboBoxItem Content="0.5 °C" Tag="0.5"/>
-                    <ComboBoxItem Content="1.0 °C" Tag="1"/>
-                    <ComboBoxItem Content="5.0 °C" Tag="5"/>
-                </ComboBox>
-            </StackPanel>
-
             <!-- point A -->
             <Border CornerRadius="12" Padding="14,12" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
                 <StackPanel Spacing="8">
