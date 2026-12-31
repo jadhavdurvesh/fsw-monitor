@@ -15,7 +15,7 @@ public static class Analysis
     {
         var s = l[i];
         s.Gradient = double.IsFinite(s.T1) && double.IsFinite(s.T2) ? s.T1 - s.T2 : double.NaN;
-        s.Rate1 = s.Rate2 = double.NaN;
+        s.Rate1 = s.Rate2 = s.Rate3 = s.Rate4 = s.Rate5 = double.NaN;
         const int lookback = 6;
         if (i >= lookback)
         {
@@ -25,6 +25,9 @@ public static class Analysis
             {
                 if (double.IsFinite(s.T1) && double.IsFinite(p.T1)) s.Rate1 = (s.T1 - p.T1) / dt;
                 if (double.IsFinite(s.T2) && double.IsFinite(p.T2)) s.Rate2 = (s.T2 - p.T2) / dt;
+                if (double.IsFinite(s.T3) && double.IsFinite(p.T3)) s.Rate3 = (s.T3 - p.T3) / dt;
+                if (double.IsFinite(s.T4) && double.IsFinite(p.T4)) s.Rate4 = (s.T4 - p.T4) / dt;
+                if (double.IsFinite(s.T5) && double.IsFinite(p.T5)) s.Rate5 = (s.T5 - p.T5) / dt;
             }
         }
     }
