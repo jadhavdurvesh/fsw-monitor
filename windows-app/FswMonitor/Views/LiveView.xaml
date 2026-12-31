@@ -95,6 +95,11 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <c:MetricCard x:Name="CardT1" Grid.Column="0" Height="212" />
                 <c:MetricCard x:Name="CardT2" Grid.Column="1" Height="212" />
