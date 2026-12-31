@@ -35,10 +35,16 @@
                 </Grid.ColumnDefinitions>
                 <c:CalibrationCard x:Name="CardT1" Grid.Column="0" />
                 <c:CalibrationCard x:Name="CardT2" Grid.Column="1" />
+                <c:CalibrationCard x:Name="CardT3" Grid.Column="2" />
+            </Grid>
+            <Grid Grid.Row="3" ColumnSpacing="16">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <c:CalibrationCard x:Name="CardT4" Grid.Column="0" />
+                <c:CalibrationCard x:Name="CardT5" Grid.Column="1" />
                 <c:CalibrationCard x:Name="CardForce" Grid.Column="2" />
             </Grid>
 
-            <Border Grid.Row="3" Style="{StaticResource CardStyle}">
+            <Border Grid.Row="4" Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="8">
                     <TextBlock Text="CALIBRATION HISTORY" Style="{StaticResource CardTitle}" />
                     <ListView x:Name="HistoryList" SelectionMode="None" MaxHeight="260">
