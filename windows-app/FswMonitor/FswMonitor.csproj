@@ -9,6 +9,7 @@
     <Platforms>x64;x86;ARM64</Platforms>
     <Platform Condition="'$(Platform)' == ''">x64</Platform>
     <UseWinUI>true</UseWinUI>
+    <UseXamlCompilerExecutable>false</UseXamlCompilerExecutable>
     <EnableDefaultPageItems>false</EnableDefaultPageItems>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
     <ProjectPriFileName>resources.pri</ProjectPriFileName>
