@@ -23,6 +23,12 @@ public sealed partial class LiveView : UserControl
             new ChartSeries { Name = "T1", Color = Ui.Orange, Fill = true, Selector = s => s.T1 });
         CardT2.Configure("TEMPERATURE 2", "°C", Ui.Pink, S.Samples,
             new ChartSeries { Name = "T2", Color = Ui.Pink, Fill = true, Selector = s => s.T2 });
+        CardT3.Configure("TEMPERATURE 3", "°C", Ui.Teal, S.Samples,
+            new ChartSeries { Name = "T3", Color = Ui.Teal, Fill = true, Selector = s => s.T3 });
+        CardT4.Configure("TEMPERATURE 4", "°C", Ui.Green, S.Samples,
+            new ChartSeries { Name = "T4", Color = Ui.Green, Fill = true, Selector = s => s.T4 });
+        CardT5.Configure("TEMPERATURE 5", "°C", Ui.Yellow, S.Samples,
+            new ChartSeries { Name = "T5", Color = Ui.Yellow, Fill = true, Selector = s => s.T5 });
         CardForce.Configure("FORCE", "N", Ui.Blue, S.Samples,
             new ChartSeries { Name = "Force", Color = Ui.Blue, Fill = true, Selector = s => s.Force });
         CardVib.Configure("VIBRATION", "m/s²", Ui.Purple, S.Samples,
@@ -70,7 +76,7 @@ public sealed partial class LiveView : UserControl
 
     void OnReset()
     {
-        foreach (var card in new[] { CardT1, CardT2, CardForce, CardVib })
+        foreach (var card in new[] { CardT1, CardT2, CardT3, CardT4, CardT5, CardForce, CardVib })
             card.SetValue("—", " ");
         Overview.Refresh();
     }
@@ -80,6 +86,9 @@ public sealed partial class LiveView : UserControl
         var s = S.Samples[S.Samples.Count - 1];
         CardT1.SetValue(Ui.F(s.T1), $"Δ {Ui.Signed(s.DT1)} °C  ·  max {Ui.F(S.MaxT1)}");
         CardT2.SetValue(Ui.F(s.T2), $"Δ {Ui.Signed(s.DT2)} °C  ·  max {Ui.F(S.MaxT2)}");
+        CardT3.SetValue(Ui.F(s.T3), $"Δ {Ui.Signed(s.DT3)} °C");
+        CardT4.SetValue(Ui.F(s.T4), $"Δ {Ui.Signed(s.DT4)} °C");
+        CardT5.SetValue(Ui.F(s.T5), $"Δ {Ui.Signed(s.DT5)} °C");
         CardForce.SetValue(Ui.F(s.Force), $"max {Ui.F(S.MaxForce)} N");
         CardVib.SetValue(Ui.F(s.Vib, 2), $"X {Ui.F(s.X, 2)} · Y {Ui.F(s.Y, 2)} · Z {Ui.F(s.Z, 2)}");
         Overview.Refresh();
