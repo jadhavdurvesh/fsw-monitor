@@ -52,8 +52,6 @@ bool serverConfigured = false;
 #define TEMP4_CS 25
 #define TEMP5_DO 34
 #define TEMP5_CS 13
-#define TEMP6_DO 35
-#define TEMP6_CS 14
 
 // Shared MAX6675 clock
 #define TEMP_CLK 18
@@ -101,7 +99,6 @@ bool accelReady = false;
 bool loadReady = false;
 bool temp1Ready = false;
 bool temp2Ready = false;
-bool temp3Ready = false, temp4Ready = false, temp5Ready = false, temp6Ready = false;
 
 bool baselineCaptured = false;
 bool measurementRunning = false;
@@ -116,7 +113,7 @@ float baselineZ = 0;
 
 float baselineTemperature1 = 0;
 float baselineTemperature2 = 0;
-float baselineTemperature3 = NAN, baselineTemperature4 = NAN, baselineTemperature5 = NAN, baselineTemperature6 = NAN;
+float baselineTemperature3 = NAN, baselineTemperature4 = NAN, baselineTemperature5 = NAN;
 
 // ==================================================
 // 9. MAXIMUM VALUES
@@ -179,7 +176,6 @@ float readMAX6675(int dataPin, int selectPin) {
     digitalWrite(TEMP3_CS, HIGH);
     digitalWrite(TEMP4_CS, HIGH);
     digitalWrite(TEMP5_CS, HIGH);
-    digitalWrite(TEMP6_CS, HIGH);
 
     // Select required sensor
     digitalWrite(selectPin, LOW);
@@ -465,7 +461,6 @@ bool sendSensorData(
     float temperature3, float change3,
     float temperature4, float change4,
     float temperature5, float change5,
-    float temperature6, float change6,
     float forceN,
     float x,
     float y,
@@ -647,7 +642,7 @@ void initializeSensors() {
     }
 
     // MAX6675 PIN INITIALIZATION
-    Serial.println("\nINITIALIZING BOTH MAX6675 MODULES");
+    Serial.println("\nINITIALIZING FIVE MAX6675 MODULES");
 
     pinMode(TEMP_CLK, OUTPUT);
 
@@ -656,14 +651,12 @@ void initializeSensors() {
     pinMode(TEMP3_CS, OUTPUT);
     pinMode(TEMP4_CS, OUTPUT);
     pinMode(TEMP5_CS, OUTPUT);
-    pinMode(TEMP6_CS, OUTPUT);
 
     pinMode(TEMP1_DO, INPUT_PULLDOWN);
     pinMode(TEMP2_DO, INPUT_PULLDOWN);
     pinMode(TEMP3_DO, INPUT_PULLDOWN);
     pinMode(TEMP4_DO, INPUT_PULLDOWN);
-    pinMode(TEMP5_DO, INPUT_PULLDOWN);
-    pinMode(TEMP6_DO, INPUT_PULLDOWN);
+    pinMode(TEMP5_DO, INPUT); // GPIO34 is input-only and has no internal pull resistor.
 
     digitalWrite(TEMP_CLK, LOW);
 
@@ -672,7 +665,6 @@ void initializeSensors() {
     digitalWrite(TEMP3_CS, HIGH);
     digitalWrite(TEMP4_CS, HIGH);
     digitalWrite(TEMP5_CS, HIGH);
-    digitalWrite(TEMP6_CS, HIGH);
 
     delay(300);
 
@@ -725,11 +717,10 @@ void initializeSensors() {
     temp3Ready = !isnan(readMAX6675(TEMP3_DO, TEMP3_CS));
     temp4Ready = !isnan(readMAX6675(TEMP4_DO, TEMP4_CS));
     temp5Ready = !isnan(readMAX6675(TEMP5_DO, TEMP5_CS));
-    temp6Ready = !isnan(readMAX6675(TEMP6_DO, TEMP6_CS));
 
     // FINAL REPORT
     Serial.println("\n================================");
-    Serial.println("FOUR SENSOR COMMUNICATION REPORT");
+    Serial.println("FIVE THERMOCOUPLE COMMUNICATION REPORT");
     Serial.println("================================");
 
     Serial.println(
@@ -821,9 +812,8 @@ void captureBaseline() {
     Serial.println("\nCAPTURING TEMPERATURE BASELINES");
 
     float temp1Sum = 0;
-    float temp2Sum = 0, temp3Sum = 0, temp4Sum = 0, temp5Sum = 0, temp6Sum = 0;
 
-    int valid1 = 0, valid2 = 0, valid3 = 0, valid4 = 0, valid5 = 0, valid6 = 0;
+    int valid1 = 0, valid2 = 0, valid3 = 0, valid4 = 0, valid5 = 0;
 
     for (int i = 0; i < TEMP_BASELINE_SAMPLES; i++) {
 
@@ -836,7 +826,6 @@ void captureBaseline() {
         float t3 = readMAX6675(TEMP3_DO, TEMP3_CS);
         float t4 = readMAX6675(TEMP4_DO, TEMP4_CS);
         float t5 = readMAX6675(TEMP5_DO, TEMP5_CS);
-        float t6 = readMAX6675(TEMP6_DO, TEMP6_CS);
 
         if (!isnan(t1)) {
             temp1Sum += t1;
@@ -847,12 +836,11 @@ void captureBaseline() {
         if (!isnan(t3)) { temp3Sum += t3; valid3++; }
         if (!isnan(t4)) { temp4Sum += t4; valid4++; }
         if (!isnan(t5)) { temp5Sum += t5; valid5++; }
-        if (!isnan(t6)) { temp6Sum += t6; valid6++; }
 
         delay(250);
     }
 
-    if (valid1 + valid2 + valid3 + valid4 + valid5 + valid6 == 0) {
+    if (valid1 + valid2 + valid3 + valid4 + valid5 == 0) {
         Serial.println("No thermocouples connected; continuing without temperature channels.");
     }
 
@@ -861,7 +849,6 @@ void captureBaseline() {
     baselineTemperature3 = valid3 ? temp3Sum / valid3 : NAN;
     baselineTemperature4 = valid4 ? temp4Sum / valid4 : NAN;
     baselineTemperature5 = valid5 ? temp5Sum / valid5 : NAN;
-    baselineTemperature6 = valid6 ? temp6Sum / valid6 : NAN;
 
     // DISPLAY BASELINES
     Serial.println("\n========== BASELINE ==========");
@@ -1153,7 +1140,6 @@ void bleNotifyStatus() {
         (temp3Ready ? FSW_BIT_T3    : 0) |
         (temp4Ready ? FSW_BIT_T4    : 0) |
         (temp5Ready ? FSW_BIT_T5    : 0) |
-        (temp6Ready ? FSW_BIT_T6    : 0);
 
     s.wifiConnected = (WiFi.status() == WL_CONNECTED) ? 1 : 0;
     s.uptime_s = millis() / 1000;
@@ -1177,7 +1163,6 @@ void bleSendSample(
     float temperature3, float change3,
     float temperature4, float change4,
     float temperature5, float change5,
-    float temperature6, float change6,
     float forceN,
     float x,
     float y,
@@ -1185,8 +1170,8 @@ void bleSendSample(
     float vibration
 ) {
 
-    // packet is 76 bytes so the ATT MTU has to be at least 79
-    if (!bleClientConnected || bleMtu < 79) {
+    // packet is 68 bytes so the ATT MTU has to be at least 71
+    if (!bleClientConnected || bleMtu < 71) {
         return;
     }
 
@@ -1204,7 +1189,6 @@ void bleSendSample(
     t.temperature3_C = temperature3; t.temp3_change_C = change3;
     t.temperature4_C = temperature4; t.temp4_change_C = change4;
     t.temperature5_C = temperature5; t.temp5_change_C = change5;
-    t.temperature6_C = temperature6; t.temp6_change_C = change6;
     t.force_N = forceN;
     t.x_ms2 = x;
     t.y_ms2 = y;
@@ -1384,8 +1368,6 @@ void readAllSensors() {
     float deltaTemperature4 = isnan(temperature4) ? NAN : fabsf(temperature4 - baselineTemperature4);
     float temperature5 = readMAX6675(TEMP5_DO, TEMP5_CS);
     float deltaTemperature5 = isnan(temperature5) ? NAN : fabsf(temperature5 - baselineTemperature5);
-    float temperature6 = readMAX6675(TEMP6_DO, TEMP6_CS);
-    float deltaTemperature6 = isnan(temperature6) ? NAN : fabsf(temperature6 - baselineTemperature6);
 
     // UPDATE MAXIMUM VALUES
     if (
@@ -1497,7 +1479,6 @@ void readAllSensors() {
         temperature3, deltaTemperature3,
         temperature4, deltaTemperature4,
         temperature5, deltaTemperature5,
-        temperature6, deltaTemperature6,
         forceN,
         x,
         y,
@@ -1515,7 +1496,6 @@ void readAllSensors() {
         temperature3, deltaTemperature3,
         temperature4, deltaTemperature4,
         temperature5, deltaTemperature5,
-        temperature6, deltaTemperature6,
         forceN,
         x,
         y,
