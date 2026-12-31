@@ -33,8 +33,12 @@ public static class SessionExport
         else if(group=="Temperature change"){all.AddRange(new[]{("ΔT1",(Func<Sample,double>)(s=>s.DT1)),("ΔT2",s=>s.DT2),("ΔT3",s=>s.DT3),("ΔT4",s=>s.DT4),("ΔT5",s=>s.DT5)});}
         else if(group=="Force and vibration"){all.Add(("Force",s=>s.Force));all.Add(("Vibration",s=>s.Vib));}
         else if(group=="Acceleration"){all.Add(("X",s=>s.X));all.Add(("Y",s=>s.Y));all.Add(("Z",s=>s.Z));}
-        foreach(var key in data.SelectMany(x=>x.Channels.Keys).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x=>x,StringComparer.OrdinalIgnoreCase))
-            if(!all.Any(x=>x.Item1.Equals(key,StringComparison.OrdinalIgnoreCase))) all.Add((key,s=>s.Channels.TryGetValue(key,out var v)?v:double.NaN));
+        if(group=="Additional channels")
+        {
+            var known=new HashSet<string>(new[]{"temperature1_C","temperature2_C","temperature3_C","temperature4_C","temperature5_C","temp1_change_C","temp2_change_C","temp3_change_C","temp4_change_C","temp5_change_C","force_N","x_ms2","y_ms2","z_ms2","vibration_resultant_ms2","raw_temperature1_C","raw_temperature2_C","raw_force_N"},StringComparer.OrdinalIgnoreCase);
+            foreach(var key in data.SelectMany(x=>x.Channels.Keys).Where(k=>!known.Contains(k)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x=>x,StringComparer.OrdinalIgnoreCase))
+                all.Add((key,s=>s.Channels.TryGetValue(key,out var v)?v:double.NaN));
+        }
         return all;
     }
 
@@ -44,7 +48,7 @@ public static class SessionExport
         void Tile(string k,string v)=>b.Append($"<div class=\"tile\"><b>{E(k)}</b><br>{E(v)}</div>");
         Tile("Start",meta.StartedLocal.ToString("O"));Tile("End",meta.EndedLocal.ToString("O"));Tile("Duration",TimeSpan.FromSeconds(Math.Max(0,meta.DurationSeconds)).ToString(@"d\.hh\:mm\:ss"));Tile("Samples",data.Count.ToString(Inv));Tile("Transport",meta.Transport);Tile("Lost packets",meta.LostPackets.ToString(Inv));
         b.Append("</div><h2>Channel statistics</h2><table><tr><th>Channel</th><th>Valid samples</th><th>Minimum</th><th>Maximum</th><th>Average</th><th>Std dev</th></tr>");
-        foreach(var q in new[]{"Temperature","Temperature change","Force and vibration","Acceleration"})foreach(var x in BuiltIn(q,data)){var st=Analysis.Compute(data,0,x.Get);if(st.N>0)b.Append($"<tr><td>{E(x.Name)}</td><td>{st.N}</td><td>{F(st.Min)}</td><td>{F(st.Max)}</td><td>{F(st.Mean)}</td><td>{F(st.Std)}</td></tr>");}
+        foreach(var q in new[]{"Temperature","Temperature change","Force and vibration","Acceleration","Additional channels"})foreach(var x in BuiltIn(q,data)){var st=Analysis.Compute(data,0,x.Get);if(st.N>0)b.Append($"<tr><td>{E(x.Name)}</td><td>{st.N}</td><td>{F(st.Min)}</td><td>{F(st.Max)}</td><td>{F(st.Mean)}</td><td>{F(st.Std)}</td></tr>");}
         b.Append("</table><h2>Graphs</h2>");
         foreach(var q in new[]{"Temperature","Temperature change","Force and vibration","Acceleration"}){var series=BuiltIn(q,data);if(series.Count>0)b.Append(Svg(q,data,series));}
         b.Append($"<p>Raw data: {E(Path.GetFileName(csvPath))}. Invalid readings are blank and excluded from statistics.</p></body></html>");return b.ToString();
