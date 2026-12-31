@@ -13,6 +13,9 @@ public sealed partial class CalibrationView : UserControl
         InitializeComponent();
         CardT1.Configure(CalChannel.T1, "Temperature 1", "°C", Ui.Orange, s => s.RawT1, s => s.T1);
         CardT2.Configure(CalChannel.T2, "Temperature 2", "°C", Ui.Pink, s => s.RawT2, s => s.T2);
+        CardT3.Configure(CalChannel.T3, "Temperature 3", "°C", Ui.Teal, s => s.RawT3, s => s.T3);
+        CardT4.Configure(CalChannel.T4, "Temperature 4", "°C", Ui.Green, s => s.RawT4, s => s.T4);
+        CardT5.Configure(CalChannel.T5, "Temperature 5", "°C", Ui.Yellow, s => s.RawT5, s => s.T5);
         CardForce.Configure(CalChannel.Force, "Force", "N", Ui.Blue, s => s.RawForce, s => s.Force);
 
         S.SampleAdded += () => { if (Visibility == Visibility.Visible) RefreshAll(); };
@@ -23,7 +26,7 @@ public sealed partial class CalibrationView : UserControl
 
     void RefreshAll()
     {
-        CardT1.Refresh(); CardT2.Refresh(); CardForce.Refresh();
+        CardT1.Refresh(); CardT2.Refresh(); CardT3.Refresh(); CardT4.Refresh(); CardT5.Refresh(); CardForce.Refresh();
 
         var items = Calibration.Data.History.Take(60).Select(h => h.Display).ToList();
         HistoryList.ItemsSource = items;
