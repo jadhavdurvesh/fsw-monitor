@@ -173,7 +173,7 @@ inline bool bleSkipWiFi() {
 
 float readMAX6675(int dataPin, int selectPin) {
 
-    // Deselect both MAX6675 modules
+    // Deselect all MAX6675 modules
     digitalWrite(TEMP1_CS, HIGH);
     digitalWrite(TEMP2_CS, HIGH);
     digitalWrite(TEMP3_CS, HIGH);
@@ -205,8 +205,9 @@ float readMAX6675(int dataPin, int selectPin) {
 
     digitalWrite(selectPin, HIGH);
 
-    // D2 indicates open thermocouple
-    if (rawData & 0x0004) {
+    // D2 indicates an open thermocouple. Zero also indicates an absent
+    // module when its SO line is held low by a pulldown resistor.
+    if ((rawData & 0x0004) || rawData == 0) {
         return NAN;
     }
 
