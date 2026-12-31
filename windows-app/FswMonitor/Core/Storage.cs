@@ -99,6 +99,7 @@ public static class SessionStorage
             Properties = new Dictionary<string, string> { ["data_file"] = Path.GetFileName(path), ["channel_columns"] = string.Join(";", cols) }
         };
         File.WriteAllText(Path.ChangeExtension(path, ".json"), JsonSerializer.Serialize(meta, Opt), new UTF8Encoding(true));
+        SessionExport.WriteArtifacts(path, list, meta);
         return path;
     }
 
