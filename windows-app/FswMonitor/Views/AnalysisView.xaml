@@ -145,12 +145,15 @@
                                Style="{StaticResource Secondary}" FontSize="12" />
                     <Grid ColumnSpacing="14">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <NumberBox x:Name="LimT1" Header="Max T1 (°C)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="10" ValueChanged="OnLimitChanged" />
                         <NumberBox x:Name="LimT2" Grid.Column="1" Header="Max T2 (°C)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="10" ValueChanged="OnLimitChanged" />
-                        <NumberBox x:Name="LimForce" Grid.Column="2" Header="Max force (N)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="50" ValueChanged="OnLimitChanged" />
-                        <NumberBox x:Name="LimVib" Grid.Column="3" Header="Max vibration (m/s²)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="1" ValueChanged="OnLimitChanged" />
+                        <NumberBox x:Name="LimT3" Grid.Column="2" Header="Max T3 (°C)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="10" ValueChanged="OnLimitChanged" />
+                        <NumberBox x:Name="LimT4" Grid.Column="3" Header="Max T4 (°C)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="10" ValueChanged="OnLimitChanged" />
+                        <NumberBox x:Name="LimT5" Grid.Column="4" Header="Max T5 (°C)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="10" ValueChanged="OnLimitChanged" />
+                        <NumberBox x:Name="LimForce" Grid.Column="5" Header="Max force (N)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="50" ValueChanged="OnLimitChanged" />
+                        <NumberBox x:Name="LimVib" Grid.Column="6" Header="Max vibration (m/s²)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="1" ValueChanged="OnLimitChanged" />
                     </Grid>
                 </StackPanel>
             </Border>
