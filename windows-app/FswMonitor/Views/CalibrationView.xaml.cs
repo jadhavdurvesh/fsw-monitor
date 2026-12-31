@@ -32,12 +32,25 @@ public sealed partial class CalibrationView : UserControl
         HistoryList.ItemsSource = items;
         NoHistory.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
+        ForceZeroText.Text = S.Settings.ForceZeroOffsetN == 0 ? "No software zero" : $"Zero offset: {S.Settings.ForceZeroOffsetN:F3} N";
+
         bool connected = S.IsConnected;
         RunButton.IsEnabled = connected && !S.Starting;
         RunButton.Content = S.Running ? "Stop" : S.Starting ? "Starting…" : "Start";
         Hint.Text = !connected ? "Connect to the device on the Live page first."
                   : S.Running ? "Streaming — you can capture calibration points now."
                   : "Press Start to stream live readings, then capture your reference points.";
+    }
+
+    void OnZeroLoadCell(object sender, RoutedEventArgs e)
+    {
+        if (S.ZeroLoadCell()) RefreshAll();
+    }
+
+    void OnClearLoadCellZero(object sender, RoutedEventArgs e)
+    {
+        S.ClearLoadCellZero();
+        RefreshAll();
     }
 
     async void OnRun(object sender, RoutedEventArgs e) => await S.ToggleRunAsync();
