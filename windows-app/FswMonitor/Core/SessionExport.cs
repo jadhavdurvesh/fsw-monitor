@@ -54,7 +54,8 @@ public static class SessionExport
     {
         string root=Path.ChangeExtension(csvPath,null);
         File.WriteAllText(root+"_report.html",BuildReport(csvPath,data,meta),new UTF8Encoding(true));
-        using var zip=ZipFile.Open(root+"_graphs.zip",ZipArchiveMode.Create);
+        var zipPath=root+"_graphs.zip"; if(File.Exists(zipPath))File.Delete(zipPath);
+        using var zip=ZipFile.Open(zipPath,ZipArchiveMode.Create);
         foreach(var group in new[]{"Temperature","Temperature change","Force and vibration","Acceleration"})
         {var series=BuiltIn(group,data);if(series.Count==0)continue;var entry=zip.CreateEntry(group.ToLowerInvariant().Replace(' ','_')+".svg");using var w=new StreamWriter(entry.Open(),new UTF8Encoding(false));w.Write(Svg(group,data,series));}
     }
