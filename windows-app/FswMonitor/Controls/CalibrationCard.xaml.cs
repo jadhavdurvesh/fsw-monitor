@@ -26,6 +26,22 @@ public sealed partial class CalibrationCard : UserControl
         Refresh();
     }
 
+    void OnSensitivityChanged(object sender, SelectionChangedEventArgs e)
+    {
+        // SelectionChanged can fire during InitializeComponent, before RefA/RefB exist.
+        if (RefA is null || RefB is null || SensitivityBox?.SelectedItem is not ComboBoxItem item)
+            return;
+
+        if (double.TryParse(item.Tag?.ToString(), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out double step))
+        {
+            RefA.SmallChange = step;
+            RefB.SmallChange = step;
+            RefA.LargeChange = step * 10;
+            RefB.LargeChange = step * 10;
+        }
+    }
+
     /// <summary>Refresh live readouts + stored calibration summary.</summary>
     public void Refresh()
     {
