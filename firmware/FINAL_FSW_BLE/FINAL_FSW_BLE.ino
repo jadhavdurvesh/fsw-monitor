@@ -509,6 +509,8 @@ bool sendSensorData(
     addJsonNumber(payload, "temp4_change_C", change4, 2);
     addJsonNumber(payload, "temperature5_C", temperature5, 2);
     addJsonNumber(payload, "temp5_change_C", change5, 2);
+    addJsonNumber(payload, "temperature6_C", temperature6, 2);
+    addJsonNumber(payload, "temp6_change_C", change6, 2);
 
     addJsonNumber(
         payload, "force_N",
@@ -883,6 +885,7 @@ void captureBaseline() {
         baselineTemperature2
     );
 
+    Serial.printf("TEMPERATURE 6: %.2f C\\n", baselineTemperature6);
     Serial.println("==============================");
 
     // RESET MAXIMUM VALUES
@@ -891,6 +894,7 @@ void captureBaseline() {
 
     maxTemperatureChange1 = 0;
     maxTemperatureChange2 = 0;
+    maxTemperatureChange6 = 0;
 
     // START EXPERIMENT
     experimentStartTime = millis();
@@ -1010,6 +1014,7 @@ void showStatus() {
         : "EXPERIMENT: STOPPED"
     );
 
+    Serial.println(temp6Ready ? "MAX6675 SENSOR 6: PASS" : "MAX6675 SENSOR 6: FAIL");
     Serial.println("================================");
 }
 
@@ -1205,6 +1210,7 @@ void bleSendSample(
     t.temperature3_C = temperature3; t.temp3_change_C = change3;
     t.temperature4_C = temperature4; t.temp4_change_C = change4;
     t.temperature5_C = temperature5; t.temp5_change_C = change5;
+    t.temperature6_C = temperature6; t.temp6_change_C = change6;
     t.temperature6_C = temperature6; t.temp6_change_C = change6;
     t.force_N = forceN;
     t.x_ms2 = x;
