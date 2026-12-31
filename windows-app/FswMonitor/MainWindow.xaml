@@ -36,6 +36,12 @@
                             <TextBlock Text="Graphs" VerticalAlignment="Center" />
                         </StackPanel>
                     </ListViewItem>
+                    <ListViewItem Tag="ThermalMap">
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <FontIcon Glyph="&#xE9CA;" FontSize="16" />
+                            <TextBlock Text="Thermal Map" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ListViewItem>
                     <ListViewItem Tag="Analysis">
                         <StackPanel Orientation="Horizontal" Spacing="14">
                             <FontIcon Glyph="&#xE9CE;" FontSize="16" />
