@@ -10,6 +10,7 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <Grid Grid.Row="0">
@@ -50,10 +51,14 @@
                 <c:CalibrationCard x:Name="CardT4" Grid.Column="0" />
                 <c:CalibrationCard x:Name="CardT5" Grid.Column="1" />
                 <c:CalibrationCard x:Name="CardT6" Grid.Column="2" />
-                <c:CalibrationCard x:Name="CardForce" Grid.Column="0" />
+                
             </Grid>
 
-            <Border Grid.Row="4" Style="{StaticResource CardStyle}">
+            <Grid Grid.Row="4">
+                <c:CalibrationCard x:Name="CardForce" />
+            </Grid>
+
+            <Border Grid.Row="5" Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="8">
                     <TextBlock Text="CALIBRATION HISTORY" Style="{StaticResource CardTitle}" />
                     <ListView x:Name="HistoryList" SelectionMode="None" MaxHeight="260">
