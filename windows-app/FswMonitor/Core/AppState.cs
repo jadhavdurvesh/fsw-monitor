@@ -100,6 +100,27 @@ public sealed class AppState
 
     public void SaveSettings() => Storage.SaveJson("settings.json", Settings);
 
+    public bool ZeroLoadCell()
+    {
+        var sample = Samples.LastOrDefault();
+        if (sample == null || !double.IsFinite(sample.RawForce))
+        {
+            Log("Cannot zero the load cell: wait for a valid live force reading first.", Ui.Orange);
+            return false;
+        }
+        Settings.ForceZeroOffsetN = Calibration.Data.Force.Apply(sample.RawForce);
+        SaveSettings();
+        Log($"Load-cell zero captured at raw {sample.RawForce:F3} N. Corrected force is now referenced to this value.", Ui.Green);
+        return true;
+    }
+
+    public void ClearLoadCellZero()
+    {
+        Settings.ForceZeroOffsetN = 0;
+        SaveSettings();
+        Log("Load-cell software zero cleared.", Ui.Gray);
+    }
+
     // ------------------------------------------------------------ commands
     public async Task ToggleRunAsync()
     {
@@ -196,7 +217,7 @@ public sealed class AppState
             RawT1 = r.T1, RawT2 = r.T2, RawT3 = r.T3, RawT4 = r.T4, RawT5 = r.T5, RawForce = r.Force,
             T1 = cT1.Apply(r.T1), T2 = cT2.Apply(r.T2), T3 = cT3.Apply(r.T3), T4 = cT4.Apply(r.T4), T5 = cT5.Apply(r.T5),
             DT1 = r.DT1 * cT1.Gain, DT2 = r.DT2 * cT2.Gain, DT3 = r.DT3 * cT3.Gain, DT4 = r.DT4 * cT4.Gain, DT5 = r.DT5 * cT5.Gain,   // firmware delta is offset-free; only gain applies
-            Force = cF.Apply(r.Force),
+            Force = cF.Apply(r.Force) - Settings.ForceZeroOffsetN,
             X = r.X, Y = r.Y, Z = r.Z, Vib = r.Vib,
             Channels = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
             {
@@ -204,7 +225,7 @@ public sealed class AppState
                 ["temperature3_C"] = cT3.Apply(r.T3), ["temperature4_C"] = cT4.Apply(r.T4), ["temperature5_C"] = cT5.Apply(r.T5),
                 ["temp1_change_C"] = r.DT1 * cT1.Gain, ["temp2_change_C"] = r.DT2 * cT2.Gain,
                 ["temp3_change_C"] = r.DT3 * cT3.Gain, ["temp4_change_C"] = r.DT4 * cT4.Gain, ["temp5_change_C"] = r.DT5 * cT5.Gain,
-                ["force_N"] = cF.Apply(r.Force), ["x_ms2"] = r.X, ["y_ms2"] = r.Y, ["z_ms2"] = r.Z,
+                ["force_N"] = cF.Apply(r.Force) - Settings.ForceZeroOffsetN, ["x_ms2"] = r.X, ["y_ms2"] = r.Y, ["z_ms2"] = r.Z,
                 ["vibration_resultant_ms2"] = r.Vib, ["raw_temperature1_C"] = r.T1,
                 ["raw_temperature2_C"] = r.T2, ["raw_temperature3_C"] = r.T3, ["raw_temperature4_C"] = r.T4, ["raw_temperature5_C"] = r.T5, ["raw_force_N"] = r.Force
             }
