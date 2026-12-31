@@ -1524,6 +1524,7 @@ void readAllSensors() {
         temperature3, deltaTemperature3,
         temperature4, deltaTemperature4,
         temperature5, deltaTemperature5,
+        temperature6, deltaTemperature6,
         forceN,
         x,
         y,
