@@ -209,25 +209,25 @@ public sealed class AppState
         }
         _lastSeq = r.Seq; _haveSeq = true;
 
-        var cT1 = Calibration.Data.T1; var cT2 = Calibration.Data.T2; var cT3 = Calibration.Data.T3; var cT4 = Calibration.Data.T4; var cT5 = Calibration.Data.T5; var cF = Calibration.Data.Force;
+        var cT1 = Calibration.Data.T1; var cT2 = Calibration.Data.T2; var cT3 = Calibration.Data.T3; var cT4 = Calibration.Data.T4; var cT5 = Calibration.Data.T5; var cT6 = Calibration.Data.T6; var cF = Calibration.Data.Force;
         var s = new Sample
         {
             Time = DateTime.Now,
             T = r.ElapsedMs / 1000.0,
-            RawT1 = r.T1, RawT2 = r.T2, RawT3 = r.T3, RawT4 = r.T4, RawT5 = r.T5, RawForce = r.Force,
-            T1 = cT1.Apply(r.T1), T2 = cT2.Apply(r.T2), T3 = cT3.Apply(r.T3), T4 = cT4.Apply(r.T4), T5 = cT5.Apply(r.T5),
-            DT1 = r.DT1 * cT1.Gain, DT2 = r.DT2 * cT2.Gain, DT3 = r.DT3 * cT3.Gain, DT4 = r.DT4 * cT4.Gain, DT5 = r.DT5 * cT5.Gain,   // firmware delta is offset-free; only gain applies
+            RawT1 = r.T1, RawT2 = r.T2, RawT3 = r.T3, RawT4 = r.T4, RawT5 = r.T5, RawT6 = r.T6, RawForce = r.Force,
+            T1 = cT1.Apply(r.T1), T2 = cT2.Apply(r.T2), T3 = cT3.Apply(r.T3), T4 = cT4.Apply(r.T4), T5 = cT5.Apply(r.T5), T6 = cT6.Apply(r.T6),
+            DT1 = r.DT1 * cT1.Gain, DT2 = r.DT2 * cT2.Gain, DT3 = r.DT3 * cT3.Gain, DT4 = r.DT4 * cT4.Gain, DT5 = r.DT5 * cT5.Gain, DT6 = r.DT6 * cT6.Gain,   // firmware delta is offset-free; only gain applies
             Force = cF.Apply(r.Force) - Settings.ForceZeroOffsetN,
             X = r.X, Y = r.Y, Z = r.Z, Vib = r.Vib,
             Channels = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
             {
                 ["temperature1_C"] = cT1.Apply(r.T1), ["temperature2_C"] = cT2.Apply(r.T2),
-                ["temperature3_C"] = cT3.Apply(r.T3), ["temperature4_C"] = cT4.Apply(r.T4), ["temperature5_C"] = cT5.Apply(r.T5),
+                ["temperature3_C"] = cT3.Apply(r.T3), ["temperature4_C"] = cT4.Apply(r.T4), ["temperature5_C"] = cT5.Apply(r.T5), ["temperature6_C"] = cT6.Apply(r.T6),
                 ["temp1_change_C"] = r.DT1 * cT1.Gain, ["temp2_change_C"] = r.DT2 * cT2.Gain,
-                ["temp3_change_C"] = r.DT3 * cT3.Gain, ["temp4_change_C"] = r.DT4 * cT4.Gain, ["temp5_change_C"] = r.DT5 * cT5.Gain,
+                ["temp3_change_C"] = r.DT3 * cT3.Gain, ["temp4_change_C"] = r.DT4 * cT4.Gain, ["temp5_change_C"] = r.DT5 * cT5.Gain, ["temp6_change_C"] = r.DT6 * cT6.Gain,
                 ["force_N"] = cF.Apply(r.Force) - Settings.ForceZeroOffsetN, ["x_ms2"] = r.X, ["y_ms2"] = r.Y, ["z_ms2"] = r.Z,
                 ["vibration_resultant_ms2"] = r.Vib, ["raw_temperature1_C"] = r.T1,
-                ["raw_temperature2_C"] = r.T2, ["raw_temperature3_C"] = r.T3, ["raw_temperature4_C"] = r.T4, ["raw_temperature5_C"] = r.T5, ["raw_force_N"] = r.Force
+                ["raw_temperature2_C"] = r.T2, ["raw_temperature3_C"] = r.T3, ["raw_temperature4_C"] = r.T4, ["raw_temperature5_C"] = r.T5, ["raw_temperature6_C"] = r.T6, ["raw_force_N"] = r.Force
             }
         };
         Samples.Add(s);
@@ -301,6 +301,7 @@ public sealed class AppState
         Check("T3", s.T3, Settings.MaxT3, "°C");
         Check("T4", s.T4, Settings.MaxT4, "°C");
         Check("T5", s.T5, Settings.MaxT5, "°C");
+        Check("T6", s.T6, Settings.MaxT6, "°C");
         Check("Force", s.Force, Settings.MaxForce, "N");
         Check("Vibration", s.Vib, Settings.MaxVib, "m/s²");
     }
