@@ -145,7 +145,14 @@
                                Style="{StaticResource Secondary}" FontSize="12" />
                     <Grid ColumnSpacing="14">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <NumberBox x:Name="LimT1" Header="Max T1 (°C)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="10" ValueChanged="OnLimitChanged" />
                         <NumberBox x:Name="LimT2" Grid.Column="1" Header="Max T2 (°C)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="10" ValueChanged="OnLimitChanged" />
