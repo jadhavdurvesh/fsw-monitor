@@ -13,7 +13,7 @@ namespace FswMonitor.Views;
 public sealed partial class ThermalMapView : UserControl
 {
     readonly AppState S = AppState.I;
-    readonly ThermalMapping.Layout _layout = ThermalMapping.DefaultLayout();
+    ThermalMapping.Layout _layout = ThermalMapping.LoadLayout();
     readonly DispatcherQueueTimer _timer;
     List<ThermalMapping.Frame> _frames = new();
     int _index;
@@ -23,6 +23,7 @@ public sealed partial class ThermalMapView : UserControl
     public ThermalMapView()
     {
         InitializeComponent();
+        LoadLayoutControls();
         _timer = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread().CreateTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(500);
         _timer.Tick += (_, _) => { if (_frames.Count == 0) return; _index = (_index + 1) % _frames.Count; Render(); };
