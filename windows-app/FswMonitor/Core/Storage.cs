@@ -43,6 +43,7 @@ public sealed class AppSettings
     public double MaxT4 { get; set; }
     public double MaxT5 { get; set; }
     public double MaxForce { get; set; }
+    public double ForceZeroOffsetN { get; set; }
     public double MaxVib { get; set; }
 }
 
