@@ -8,6 +8,7 @@ public sealed class Sample
     public DateTime Time;
     public double T;                                   // elapsed seconds since START
     public double T1 = double.NaN, DT1 = double.NaN, T2 = double.NaN, DT2 = double.NaN;
+    public double T3 = double.NaN, DT3 = double.NaN, T4 = double.NaN, DT4 = double.NaN, T5 = double.NaN, DT5 = double.NaN;
     public double Force = double.NaN, X = double.NaN, Y = double.NaN, Z = double.NaN, Vib = double.NaN;
     public double RawT1 = double.NaN, RawT2 = double.NaN, RawForce = double.NaN;   // before calibration
     public double Gradient = double.NaN;               // T1 - T2
