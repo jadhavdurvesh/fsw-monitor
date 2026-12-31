@@ -13,9 +13,10 @@ Check("T1 / dT1", Near(t.T1, 412.25) && Near(t.DT1, 18.5));
 Check("T2 NaN preserved", float.IsNaN(t.T2) && float.IsNaN(t.DT2));
 Check("force", Near(t.Force, 1234.5));
 Check("xyz+vib", Near(t.X, .25) && Near(t.Y, .5) && Near(t.Z, .75) && Near(t.Vib, 1.0));
-Check("T3-T5 appended channels", float.IsNaN(t.T3) && float.IsNaN(t.DT3) &&
-    float.IsNaN(t.T4) && float.IsNaN(t.DT4) &&
-    float.IsNaN(t.T5) && float.IsNaN(t.DT5));
+// The C fixture zero-initializes the packed struct; appended fields must decode as zero.
+Check("T3-T5 appended channels", Near(t.T3, 0) && Near(t.DT3, 0) &&
+    Near(t.T4, 0) && Near(t.DT4, 0) &&
+    Near(t.T5, 0) && Near(t.DT5, 0));
 Check("short packet rejected", !Fsw.TryParseTelemetry(new byte[20], out _));
 var bad = (byte[])tb.Clone(); bad[0] = 9;
 Check("wrong version rejected", !Fsw.TryParseTelemetry(bad, out _));
