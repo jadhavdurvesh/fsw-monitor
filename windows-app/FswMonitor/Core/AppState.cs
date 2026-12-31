@@ -194,8 +194,8 @@ public sealed class AppState
             Time = DateTime.Now,
             T = r.ElapsedMs / 1000.0,
             RawT1 = r.T1, RawT2 = r.T2, RawForce = r.Force,
-            T1 = cT1.Apply(r.T1), T2 = cT2.Apply(r.T2), T3 = r.T3, T4 = r.T4, T5 = r.T5,
-            DT1 = r.DT1 * cT1.Gain, DT2 = r.DT2 * cT2.Gain, DT3 = r.DT3, DT4 = r.DT4, DT5 = r.DT5,   // firmware delta is offset-free; only gain applies
+            T1 = cT1.Apply(r.T1), T2 = cT2.Apply(r.T2), T3 = r.T3, T4 = r.T4, T5 = r.T5, T6 = r.T6,
+            DT1 = r.DT1 * cT1.Gain, DT2 = r.DT2 * cT2.Gain, DT3 = r.DT3, DT4 = r.DT4, DT5 = r.DT5, DT6 = r.DT6,   // firmware delta is offset-free; only gain applies
             Force = cF.Apply(r.Force),
             X = r.X, Y = r.Y, Z = r.Z, Vib = r.Vib
         };
