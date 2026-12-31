@@ -28,7 +28,7 @@
 
 #pragma pack(push, 1)
 
-// one reading, 44 bytes. a value is NaN if that sensor has an error
+// one reading, 76 bytes. a value is NaN if that sensor has an error
 struct FswTelemetry {
   uint8_t  version;
   uint8_t  running;                 // 1 while the experiment is running
