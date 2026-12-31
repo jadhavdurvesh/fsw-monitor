@@ -34,7 +34,7 @@ public sealed partial class LiveView : UserControl
         Overview.Series.Add(new ChartSeries { Name = "Temperature 1", Color = Ui.Orange, Fill = true, Selector = s => s.T1 });
         Overview.Series.Add(new ChartSeries { Name = "Temperature 2", Color = Ui.Pink, Selector = s => s.T2 });
 
-        foreach (var (key, label) in new[] { ("ACC", "ACC"), ("LOAD", "LOAD"), ("T1", "T1"), ("T2", "T2") })
+        foreach (var (key, label) in new[] { ("ACC", "ACC"), ("LOAD", "LOAD"), ("T1", "T1"), ("T2", "T2"), ("T3", "T3"), ("T4", "T4"), ("T5", "T5") })
         {
             var dot = new Ellipse { Width = 7, Height = 7, Fill = Ui.Brush(Ui.Gray), VerticalAlignment = VerticalAlignment.Center };
             var chip = new Border
@@ -125,7 +125,7 @@ public sealed partial class LiveView : UserControl
             bool ok = (mask & bit) != 0;
             _chips[key].dot.Fill = Ui.Brush(!S.HasStatus ? Ui.Gray : ok ? Ui.Green : Ui.Red);
         }
-        Chip("ACC", Fsw.BitAccel); Chip("LOAD", Fsw.BitLoad); Chip("T1", Fsw.BitT1); Chip("T2", Fsw.BitT2);
+        Chip("ACC", Fsw.BitAccel); Chip("LOAD", Fsw.BitLoad); Chip("T1", Fsw.BitT1); Chip("T2", Fsw.BitT2); Chip("T3", Fsw.BitT3); Chip("T4", Fsw.BitT4); Chip("T5", Fsw.BitT5);
 
         // banner
         if (connected && S.HasStatus && S.Status.SensorMask != 0x0F)
@@ -135,6 +135,9 @@ public sealed partial class LiveView : UserControl
             if ((mask & Fsw.BitLoad) == 0) missing.Add("load cell");
             if ((mask & Fsw.BitT1) == 0) missing.Add("thermocouple 1");
             if ((mask & Fsw.BitT2) == 0) missing.Add("thermocouple 2");
+            if ((mask & Fsw.BitT3) == 0) missing.Add("thermocouple 3");
+            if ((mask & Fsw.BitT4) == 0) missing.Add("thermocouple 4");
+            if ((mask & Fsw.BitT5) == 0) missing.Add("thermocouple 5");
             Banner.Severity = InfoBarSeverity.Warning;
             Banner.Title = "Sensor not ready";
             Banner.Message = string.Join(", ", missing) + ". The firmware needs all four sensors to start an experiment.";
