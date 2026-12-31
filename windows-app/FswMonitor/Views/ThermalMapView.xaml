@@ -9,9 +9,7 @@
     <StackPanel Spacing="12">
      <Grid><TextBlock Text="SURFACE TEMPERATURE · IDW INTERPOLATION" Style="{StaticResource CardTitle}"/>
       <TextBlock x:Name="RangeText" Grid.Column="1" HorizontalAlignment="Right" Style="{StaticResource Secondary}"/></Grid>
-     <Border Background="#111820" CornerRadius="10" Padding="8">
-      <Grid x:Name="MapGrid" Height="420" />
-     </Border>
+     <Border Background="#111820" CornerRadius="10" Padding="8"><Grid x:Name="MapGrid" Height="420" /></Border>
      <Grid><TextBlock Text="Cool" Style="{StaticResource Secondary}"/><TextBlock Text="Hot" HorizontalAlignment="Right" Style="{StaticResource Secondary}"/></Grid>
      <Slider x:Name="Timeline" Minimum="0" Maximum="0" ValueChanged="OnTimelineChanged"/>
      <Grid ColumnSpacing="12">
@@ -26,9 +24,31 @@
     </StackPanel>
    </Border>
    <Border Style="{StaticResource CardStyle}">
-    <StackPanel Spacing="8"><TextBlock Text="SENSOR POSITIONS" Style="{StaticResource CardTitle}"/>
-     <TextBlock Text="T1 (150,25 mm) · T2 (275,100 mm) · T3 (150,175 mm) · T4 (25,100 mm) · T5 (150,100 mm)" TextWrapping="Wrap"/>
-     <TextBlock Text="The coloured field between sensors is an estimate using inverse-distance weighting (p = 2), not a direct measurement. Edit the default layout in ThermalMapping.cs to match the physical sensor placement." Style="{StaticResource Secondary}" TextWrapping="Wrap" FontSize="12"/>
+    <StackPanel Spacing="10">
+     <TextBlock Text="SENSOR LAYOUT & DISTANCES" Style="{StaticResource CardTitle}"/>
+     <TextBlock Text="Set the plate dimensions and each thermocouple's X/Y position in millimetres. These are coordinates measured from the plate's top-left corner. Apply changes to rebuild every frame from the recorded samples; no new experiment is needed." TextWrapping="Wrap" Style="{StaticResource Secondary}" FontSize="12"/>
+     <Grid ColumnSpacing="12">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <NumberBox x:Name="PlateLengthBox" Header="Plate length (mm)" Minimum="1" Value="300" SpinButtonPlacementMode="Compact"/>
+      <NumberBox x:Name="PlateWidthBox" Grid.Column="1" Header="Plate width (mm)" Minimum="1" Value="200" SpinButtonPlacementMode="Compact"/>
+     </Grid>
+     <Grid ColumnSpacing="8">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <TextBlock Text="Sensor" VerticalAlignment="Center" Style="{StaticResource Secondary}"/>
+      <TextBlock Grid.Column="1" Text="X position (mm)" Style="{StaticResource Secondary}"/>
+      <TextBlock Grid.Column="2" Text="Y position (mm)" Style="{StaticResource Secondary}"/>
+     </Grid>
+     <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="T1" VerticalAlignment="Center"/><NumberBox x:Name="T1X" Grid.Column="1" Minimum="0" SpinButtonPlacementMode="Compact"/><NumberBox x:Name="T1Y" Grid.Column="2" Minimum="0" SpinButtonPlacementMode="Compact"/></Grid>
+     <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="T2" VerticalAlignment="Center"/><NumberBox x:Name="T2X" Grid.Column="1" Minimum="0" SpinButtonPlacementMode="Compact"/><NumberBox x:Name="T2Y" Grid.Column="2" Minimum="0" SpinButtonPlacementMode="Compact"/></Grid>
+     <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="T3" VerticalAlignment="Center"/><NumberBox x:Name="T3X" Grid.Column="1" Minimum="0" SpinButtonPlacementMode="Compact"/><NumberBox x:Name="T3Y" Grid.Column="2" Minimum="0" SpinButtonPlacementMode="Compact"/></Grid>
+     <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="T4" VerticalAlignment="Center"/><NumberBox x:Name="T4X" Grid.Column="1" Minimum="0" SpinButtonPlacementMode="Compact"/><NumberBox x:Name="T4Y" Grid.Column="2" Minimum="0" SpinButtonPlacementMode="Compact"/></Grid>
+     <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="T5" VerticalAlignment="Center"/><NumberBox x:Name="T5X" Grid.Column="1" Minimum="0" SpinButtonPlacementMode="Compact"/><NumberBox x:Name="T5Y" Grid.Column="2" Minimum="0" SpinButtonPlacementMode="Compact"/></Grid>
+     <StackPanel Orientation="Horizontal" Spacing="8">
+      <Button Content="Apply layout & recalculate" Style="{StaticResource AccentButtonStyle}" Click="OnApplyLayout"/>
+      <Button Content="Restore example layout" Click="OnResetLayout"/>
+     </StackPanel>
+     <InfoBar x:Name="LayoutMessage" IsOpen="False" IsClosable="False"/>
+     <TextBlock Text="Interpolation is an estimate between sensor locations, not a direct measurement. The layout is saved on this PC and reused when exporting thermal data." Style="{StaticResource Secondary}" TextWrapping="Wrap" FontSize="12"/>
     </StackPanel>
    </Border>
   </StackPanel>
