@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace FswMonitor.Core;
 
 /// <summary>
-/// Reconstructs an estimated 2D surface-temperature field from the five recorded thermocouples.
+/// Reconstructs an estimated 2D surface-temperature field from the six recorded thermocouples.
 /// Sensor coordinates are configurable per session; defaults are a documented cross layout.
 /// </summary>
 public static class ThermalMapping
@@ -32,7 +32,8 @@ public static class ThermalMapping
             new() { Id = "T2", Channel = "temperature2_C", Xmm = 275, Ymm = 100 },
             new() { Id = "T3", Channel = "temperature3_C", Xmm = 150, Ymm = 175 },
             new() { Id = "T4", Channel = "temperature4_C", Xmm = 25, Ymm = 100 },
-            new() { Id = "T5", Channel = "temperature5_C", Xmm = 150, Ymm = 100 }
+            new() { Id = "T5", Channel = "temperature5_C", Xmm = 150, Ymm = 100 },
+            new() { Id = "T6", Channel = "temperature6_C", Xmm = 150, Ymm = 50 }
         };
     }
 
@@ -100,7 +101,7 @@ public static class ThermalMapping
     static double Read(Sample s, string channel) => channel.ToLowerInvariant() switch
     {
         "temperature1_c" => s.T1, "temperature2_c" => s.T2, "temperature3_c" => s.T3,
-        "temperature4_c" => s.T4, "temperature5_c" => s.T5,
+        "temperature4_c" => s.T4, "temperature5_c" => s.T5, "temperature6_c" => s.T6,
         _ => s.Channels.TryGetValue(channel, out var v) ? v : double.NaN
     };
 }
@@ -123,7 +124,7 @@ public static class ThermalExport
         WriteGridCsv(Path.Combine(dir, "thermal_grid.csv"), frames, layout);
         File.WriteAllText(Path.Combine(dir, "playback.html"), BuildPlayback(frames, layout), new UTF8Encoding(true));
         File.WriteAllText(Path.Combine(dir, "README.txt"),
-            "Thermal data is interpolated from the five recorded surface thermocouples.\r\n" +
+            "Thermal data is interpolated from the six recorded surface thermocouples.\r\n" +
             "The default sensor coordinates are an example cross layout; edit layout.json to match the physical installation and regenerate from the source session CSV.\r\n" +
             "Interpolated cells are estimates, not direct measurements. Missing sensor readings remain unavailable.\r\n" +
             "frames.json stores every time frame; thermal_grid.csv stores the flattened grid per timestamp.\r\n" +
