@@ -3,6 +3,7 @@ using Microsoft.UI;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 
@@ -15,12 +16,13 @@ public sealed partial class ThermalMapView : UserControl
     readonly DispatcherQueueTimer _timer;
     List<ThermalMapping.Frame> _frames = new();
     int _index;
+    bool _rendering;
     double _min, _max;
 
     public ThermalMapView()
     {
         InitializeComponent();
-        _timer = DispatcherQueue.CreateTimer();
+        _timer = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread().CreateTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(500);
         _timer.Tick += (_, _) => { if (_frames.Count == 0) return; _index = (_index + 1) % _frames.Count; Render(); };
         S.SampleAdded += Capture;
@@ -52,7 +54,9 @@ public sealed partial class ThermalMapView : UserControl
 
     void Render()
     {
-        if (_frames.Count == 0) { MapGrid.Children.Clear(); FrameText.Text = "Waiting for samples"; return; }
+        if (_rendering) return;
+        _rendering = true;
+        if (_frames.Count == 0) { MapGrid.Children.Clear(); FrameText.Text = "Waiting for samples"; _rendering = false; return; }
         var f = _frames[_index];
         MapGrid.Children.Clear();
         MapGrid.RowDefinitions.Clear(); MapGrid.ColumnDefinitions.Clear();
@@ -75,6 +79,7 @@ public sealed partial class ThermalMapView : UserControl
         }
         Timeline.Value = _index;
         FrameText.Text = $"Frame {_index + 1}/{_frames.Count} · {f.ElapsedSeconds:F2} s · {f.Timestamp:HH:mm:ss}";
+        _rendering = false;
     }
 
     Color ColorFor(double value)
@@ -88,7 +93,7 @@ public sealed partial class ThermalMapView : UserControl
 
     void OnTimelineChanged(object sender, RangeBaseValueChangedEventArgs e)
     {
-        if (_frames.Count == 0) return;
+        if (_rendering || _frames.Count == 0) return;
         _index = Math.Clamp((int)Math.Round(e.NewValue), 0, _frames.Count - 1);
         if (Math.Abs(Timeline.Value - _index) > .01) Timeline.Value = _index;
         if (IsLoaded) RenderFrameOnly();
