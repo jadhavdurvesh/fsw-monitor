@@ -657,12 +657,12 @@ void initializeSensors() {
     pinMode(TEMP5_CS, OUTPUT);
     pinMode(TEMP6_CS, OUTPUT);
 
-    pinMode(TEMP1_DO, INPUT);
-    pinMode(TEMP2_DO, INPUT);
-    pinMode(TEMP3_DO, INPUT);
-    pinMode(TEMP4_DO, INPUT);
-    pinMode(TEMP5_DO, INPUT);
-    pinMode(TEMP6_DO, INPUT);
+    pinMode(TEMP1_DO, INPUT_PULLDOWN);
+    pinMode(TEMP2_DO, INPUT_PULLDOWN);
+    pinMode(TEMP3_DO, INPUT_PULLDOWN);
+    pinMode(TEMP4_DO, INPUT_PULLDOWN);
+    pinMode(TEMP5_DO, INPUT_PULLDOWN);
+    pinMode(TEMP6_DO, INPUT_PULLDOWN);
 
     digitalWrite(TEMP_CLK, LOW);
 
@@ -765,15 +765,10 @@ void captureBaseline() {
     Serial.println("CAPTURING FOUR SENSOR BASELINES");
     Serial.println("================================");
 
-    if (
-        !accelReady ||
-        !loadReady ||
-        !temp1Ready ||
-        false
-    ) {
+    if (!accelReady || !loadReady) {
 
         Serial.println(
-            "ERROR: ALL FOUR CHANNELS MUST BE READY."
+            "ERROR: ACCELEROMETER AND LOAD CELL MUST BE READY. THERMOCOUPLES ARE OPTIONAL."
         );
 
         return;
