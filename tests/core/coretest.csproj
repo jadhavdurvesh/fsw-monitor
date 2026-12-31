@@ -8,6 +8,8 @@
     <Compile Include="../../windows-app/FswMonitor/Core/Analysis.cs" />
     <Compile Include="../../windows-app/FswMonitor/Core/Calibration.cs" />
     <Compile Include="../../windows-app/FswMonitor/Core/Storage.cs" />
+    <Compile Include="../../windows-app/FswMonitor/Core/SessionExport.cs" />
+    <Compile Include="../../windows-app/FswMonitor/Core/ThermalMapping.cs" />
     <Compile Include="../../windows-app/FswMonitor/Core/Sample.cs" />
     <Compile Include="../../windows-app/FswMonitor/Core/Link.cs" />
     <Compile Include="../../windows-app/FswMonitor/Core/WifiService.cs" />
