@@ -33,6 +33,83 @@ public sealed partial class ThermalMapView : UserControl
         RefreshFromSamples();
     }
 
+    void LoadLayoutControls()
+    {
+        PlateLengthBox.Value = _layout.PlateLengthMm;
+        PlateWidthBox.Value = _layout.PlateWidthMm;
+        SetSensorBoxes("T1", T1X, T1Y);
+        SetSensorBoxes("T2", T2X, T2Y);
+        SetSensorBoxes("T3", T3X, T3Y);
+        SetSensorBoxes("T4", T4X, T4Y);
+        SetSensorBoxes("T5", T5X, T5Y);
+    }
+
+    void SetSensorBoxes(string id, NumberBox xBox, NumberBox yBox)
+    {
+        var sensor = _layout.Sensors.FirstOrDefault(p => p.Id == id);
+        if (sensor == null) return;
+        xBox.Value = sensor.Xmm;
+        yBox.Value = sensor.Ymm;
+    }
+
+    void OnApplyLayout(object sender, RoutedEventArgs e)
+    {
+        double length = PlateLengthBox.Value;
+        double width = PlateWidthBox.Value;
+        if (!double.IsFinite(length) || !double.IsFinite(width) || length <= 0 || width <= 0)
+        {
+            ShowLayoutMessage("Invalid plate dimensions", "Enter positive, finite plate dimensions in millimetres.", InfoBarSeverity.Warning);
+            return;
+        }
+
+        var positions = new (string Id, double X, double Y)[]
+        {
+            ("T1", T1X.Value, T1Y.Value),
+            ("T2", T2X.Value, T2Y.Value),
+            ("T3", T3X.Value, T3Y.Value),
+            ("T4", T4X.Value, T4Y.Value),
+            ("T5", T5X.Value, T5Y.Value)
+        };
+
+        foreach (var p in positions)
+        {
+            if (!double.IsFinite(p.X) || !double.IsFinite(p.Y) || p.X < 0 || p.X > length || p.Y < 0 || p.Y > width)
+            {
+                ShowLayoutMessage("Sensor position out of range", $"{p.Id} must be within the plate: X 0–{length:F1} mm and Y 0–{width:F1} mm.", InfoBarSeverity.Warning);
+                return;
+            }
+        }
+
+        _layout.PlateLengthMm = length;
+        _layout.PlateWidthMm = width;
+        foreach (var p in positions)
+        {
+            var sensor = _layout.Sensors.FirstOrDefault(s => s.Id == p.Id);
+            if (sensor != null) { sensor.Xmm = p.X; sensor.Ymm = p.Y; }
+        }
+
+        ThermalMapping.SaveLayout(_layout);
+        RefreshFromSamples();
+        ShowLayoutMessage("Layout applied", "Sensor positions saved. All available thermal frames have been recalculated.", InfoBarSeverity.Success);
+    }
+
+    void OnResetLayout(object sender, RoutedEventArgs e)
+    {
+        _layout = ThermalMapping.DefaultLayout();
+        ThermalMapping.SaveLayout(_layout);
+        LoadLayoutControls();
+        RefreshFromSamples();
+        ShowLayoutMessage("Example layout restored", "The default example sensor layout has been restored and saved on this PC.", InfoBarSeverity.Informational);
+    }
+
+    void ShowLayoutMessage(string title, string message, InfoBarSeverity severity)
+    {
+        LayoutMessage.Title = title;
+        LayoutMessage.Message = message;
+        LayoutMessage.Severity = severity;
+        LayoutMessage.IsOpen = true;
+    }
+
     void Capture()
     {
         if (S.Samples.Count == 0) return;
