@@ -46,6 +46,21 @@ public sealed class AppState
     bool _active, _haveSeq;
     ushort _lastSeq;
     readonly HashSet<string> _alarmsOn = new();
+    readonly double[] _lastFilteredTemperature = Enumerable.Repeat(double.NaN, 6).ToArray();
+
+    static double ApplyDeadband(double value, double previous, double threshold)
+    {
+        if (!double.IsFinite(value)) return value;
+        if (!double.IsFinite(previous) || threshold <= 0) return value;
+        return Math.Abs(value - previous) >= threshold ? value : previous;
+    }
+
+    public void SetTemperatureDeadband(double value)
+    {
+        Settings.TemperatureDeadbandC = Math.Clamp(value, 0, 50);
+        SaveSettings();
+        Log(Settings.TemperatureDeadbandC <= 0 ? "Temperature deadband disabled; displaying every calibrated reading." : $"Temperature deadband set to {Settings.TemperatureDeadbandC:F2} °C. Smaller movements are suppressed in the processed stream; raw streams remain unchanged.", Ui.Blue);
+    }
 
     public void Init(DispatcherQueue d)
     {
@@ -210,19 +225,28 @@ public sealed class AppState
         _lastSeq = r.Seq; _haveSeq = true;
 
         var cT1 = Calibration.Data.T1; var cT2 = Calibration.Data.T2; var cT3 = Calibration.Data.T3; var cT4 = Calibration.Data.T4; var cT5 = Calibration.Data.T5; var cT6 = Calibration.Data.T6; var cF = Calibration.Data.Force;
+        var calibrated = new[] { cT1.Apply(r.T1), cT2.Apply(r.T2), cT3.Apply(r.T3), cT4.Apply(r.T4), cT5.Apply(r.T5), cT6.Apply(r.T6) };
+        var filtered = new double[6];
+        for (int i = 0; i < 6; i++)
+        {
+            filtered[i] = ApplyDeadband(calibrated[i], _lastFilteredTemperature[i], Settings.TemperatureDeadbandC);
+            if (double.IsFinite(filtered[i])) _lastFilteredTemperature[i] = filtered[i];
+        }
         var s = new Sample
         {
             Time = DateTime.Now,
             T = r.ElapsedMs / 1000.0,
             RawT1 = r.T1, RawT2 = r.T2, RawT3 = r.T3, RawT4 = r.T4, RawT5 = r.T5, RawT6 = r.T6, RawForce = r.Force,
-            T1 = cT1.Apply(r.T1), T2 = cT2.Apply(r.T2), T3 = cT3.Apply(r.T3), T4 = cT4.Apply(r.T4), T5 = cT5.Apply(r.T5), T6 = cT6.Apply(r.T6),
+            T1 = filtered[0], T2 = filtered[1], T3 = filtered[2], T4 = filtered[3], T5 = filtered[4], T6 = filtered[5],
+            CalibratedT1 = calibrated[0], CalibratedT2 = calibrated[1], CalibratedT3 = calibrated[2], CalibratedT4 = calibrated[3], CalibratedT5 = calibrated[4], CalibratedT6 = calibrated[5],
             DT1 = r.DT1 * cT1.Gain, DT2 = r.DT2 * cT2.Gain, DT3 = r.DT3 * cT3.Gain, DT4 = r.DT4 * cT4.Gain, DT5 = r.DT5 * cT5.Gain, DT6 = r.DT6 * cT6.Gain,   // firmware delta is offset-free; only gain applies
             Force = cF.Apply(r.Force) - Settings.ForceZeroOffsetN,
             X = r.X, Y = r.Y, Z = r.Z, Vib = r.Vib,
             Channels = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
             {
-                ["temperature1_C"] = cT1.Apply(r.T1), ["temperature2_C"] = cT2.Apply(r.T2),
-                ["temperature3_C"] = cT3.Apply(r.T3), ["temperature4_C"] = cT4.Apply(r.T4), ["temperature5_C"] = cT5.Apply(r.T5), ["temperature6_C"] = cT6.Apply(r.T6),
+                ["temperature1_C"] = filtered[0], ["temperature2_C"] = filtered[1],
+                ["temperature3_C"] = filtered[2], ["temperature4_C"] = filtered[3], ["temperature5_C"] = filtered[4], ["temperature6_C"] = filtered[5],
+                ["calibrated_unfiltered_temperature1_C"] = calibrated[0], ["calibrated_unfiltered_temperature2_C"] = calibrated[1], ["calibrated_unfiltered_temperature3_C"] = calibrated[2], ["calibrated_unfiltered_temperature4_C"] = calibrated[3], ["calibrated_unfiltered_temperature5_C"] = calibrated[4], ["calibrated_unfiltered_temperature6_C"] = calibrated[5],
                 ["temp1_change_C"] = r.DT1 * cT1.Gain, ["temp2_change_C"] = r.DT2 * cT2.Gain,
                 ["temp3_change_C"] = r.DT3 * cT3.Gain, ["temp4_change_C"] = r.DT4 * cT4.Gain, ["temp5_change_C"] = r.DT5 * cT5.Gain, ["temp6_change_C"] = r.DT6 * cT6.Gain,
                 ["force_N"] = cF.Apply(r.Force) - Settings.ForceZeroOffsetN, ["x_ms2"] = r.X, ["y_ms2"] = r.Y, ["z_ms2"] = r.Z,
@@ -248,6 +272,7 @@ public sealed class AppState
     {
         _active = true; Running = true; Starting = false;
         Samples.Clear(); _haveSeq = false; LostPackets = 0;
+        Array.Fill(_lastFilteredTemperature, double.NaN);
         MaxT1 = MaxT2 = MaxDT1 = MaxDT2 = MaxForce = MaxVib = 0;
         _alarmsOn.Clear();
         SessionStart = DateTime.Now;
