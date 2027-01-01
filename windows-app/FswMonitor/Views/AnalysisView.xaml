@@ -53,7 +53,7 @@
             <Grid Grid.Row="3" ColumnSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="minmax(300, 0.8*)" />
+                    <ColumnDefinition Width="0.8*" MinWidth="300" />
                 </Grid.ColumnDefinitions>
                 <Border Style="{StaticResource CardStyle}">
                     <StackPanel Spacing="6">
