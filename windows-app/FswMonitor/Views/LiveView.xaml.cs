@@ -14,10 +14,14 @@ public sealed partial class LiveView : UserControl
     readonly AppState S = AppState.I;
     readonly ObservableCollection<DiscoveredDevice> _devices = new();
     readonly Dictionary<string, (Border chip, Ellipse dot)> _chips = new();
+    bool _settingSensitivity;
 
     public LiveView()
     {
         InitializeComponent();
+        _settingSensitivity = true;
+        TemperatureDeadbandBox.Value = Math.Clamp(S.Settings.TemperatureDeadbandC, 0, 50);
+        _settingSensitivity = false;
 
         CardT1.Configure("T1 · TEMPERATURE", "°C", Ui.Orange, S.Samples,
             new ChartSeries { Name = "T1", Color = Ui.Orange, Fill = true, Selector = s => s.T1 });
@@ -78,6 +82,12 @@ public sealed partial class LiveView : UserControl
             NoDevices.Visibility = Visibility.Collapsed;
         });
         RefreshState();
+    }
+
+    void OnTemperatureDeadbandChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
+    {
+        if (_settingSensitivity || !double.IsFinite(args.NewValue)) return;
+        S.SetTemperatureDeadband(args.NewValue);
     }
 
     void OnReset()
