@@ -10,6 +10,7 @@
      <Grid><TextBlock Text="SURFACE TEMPERATURE · IDW INTERPOLATION" Style="{StaticResource CardTitle}"/>
       <TextBlock x:Name="RangeText" Grid.Column="1" HorizontalAlignment="Right" Style="{StaticResource Secondary}"/></Grid>
      <Border Background="#111820" CornerRadius="10" Padding="8"><Grid x:Name="MapGrid" Height="420" /></Border>
+     <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="(0, 0) · Origin" Style="{StaticResource Secondary}" FontSize="12"/><TextBlock Grid.Column="1" Text="X → right · Y ↑ up" Style="{StaticResource Secondary}" FontSize="12"/></Grid>
      <Grid><TextBlock Text="Cool" Style="{StaticResource Secondary}"/><TextBlock Text="Hot" HorizontalAlignment="Right" Style="{StaticResource Secondary}"/></Grid>
      <Slider x:Name="Timeline" Minimum="0" Maximum="0" ValueChanged="OnTimelineChanged"/>
      <Grid ColumnSpacing="12">
@@ -26,7 +27,7 @@
    <Border Style="{StaticResource CardStyle}">
     <StackPanel Spacing="10">
      <TextBlock Text="SENSOR LAYOUT &amp; DISTANCES" Style="{StaticResource CardTitle}"/>
-     <TextBlock Text="Set the plate dimensions and each thermocouple's X/Y position in millimetres. These are coordinates measured from the plate's top-left corner. Apply changes to rebuild every frame from the recorded samples; no new experiment is needed." TextWrapping="Wrap" Style="{StaticResource Secondary}" FontSize="12"/>
+     <TextBlock Text="Set the plate dimensions and each thermocouple's X/Y position in millimetres. Origin (0,0) is the plate's bottom-left corner; X increases to the right and Y increases upward. Enter all coordinates in millimetres. Apply changes to rebuild every frame from the recorded samples; no new experiment is needed." TextWrapping="Wrap" Style="{StaticResource Secondary}" FontSize="12"/>
      <Grid ColumnSpacing="12">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
       <NumberBox x:Name="PlateLengthBox" Header="Plate length (mm)" Minimum="1" Value="300" SpinButtonPlacementMode="Compact"/>
