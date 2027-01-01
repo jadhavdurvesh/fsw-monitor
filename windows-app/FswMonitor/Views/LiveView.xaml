@@ -3,8 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="using:FswMonitor.Controls"
              xmlns:core="using:FswMonitor.Core">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
-        <Grid Padding="28,4,28,32" RowSpacing="20">
+    <ScrollViewer HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
+        <Grid HorizontalAlignment="Stretch" Padding="28,4,28,32" RowSpacing="20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -109,7 +109,7 @@
             <Grid Grid.Row="3" ColumnSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="360" />
+                    <ColumnDefinition Width="420" />
                 </Grid.ColumnDefinitions>
                 <Border Style="{StaticResource CardStyle}" Height="320">
                     <Grid>
@@ -133,16 +133,8 @@
                                 <DataTemplate x:DataType="core:EventItem">
                                     <Grid ColumnSpacing="10" Padding="0,4">
                                         <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                            
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <Ellipse Width="8" Height="8" Fill="{x:Bind Dot}" VerticalAlignment="Top" Margin="0,6,0,0" />
                                         <StackPanel Grid.Column="1">
