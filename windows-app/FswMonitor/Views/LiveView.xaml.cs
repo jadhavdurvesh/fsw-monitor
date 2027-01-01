@@ -19,17 +19,17 @@ public sealed partial class LiveView : UserControl
     {
         InitializeComponent();
 
-        CardT1.Configure("TEMPERATURE 1", "°C", Ui.Orange, S.Samples,
+        CardT1.Configure("T1 · TEMPERATURE", "°C", Ui.Orange, S.Samples,
             new ChartSeries { Name = "T1", Color = Ui.Orange, Fill = true, Selector = s => s.T1 });
-        CardT2.Configure("TEMPERATURE 2", "°C", Ui.Pink, S.Samples,
+        CardT2.Configure("T2 · TEMPERATURE", "°C", Ui.Pink, S.Samples,
             new ChartSeries { Name = "T2", Color = Ui.Pink, Fill = true, Selector = s => s.T2 });
-        CardT3.Configure("TEMPERATURE 3", "°C", Ui.Teal, S.Samples,
+        CardT3.Configure("T3 · TEMPERATURE", "°C", Ui.Teal, S.Samples,
             new ChartSeries { Name = "T3", Color = Ui.Teal, Fill = true, Selector = s => s.T3 });
-        CardT4.Configure("TEMPERATURE 4", "°C", Ui.Green, S.Samples,
+        CardT4.Configure("T4 · TEMPERATURE", "°C", Ui.Green, S.Samples,
             new ChartSeries { Name = "T4", Color = Ui.Green, Fill = true, Selector = s => s.T4 });
-        CardT5.Configure("TEMPERATURE 5", "°C", Ui.Yellow, S.Samples,
+        CardT5.Configure("T5 · TEMPERATURE", "°C", Ui.Yellow, S.Samples,
             new ChartSeries { Name = "T5", Color = Ui.Yellow, Fill = true, Selector = s => s.T5 });
-        CardT6.Configure("TEMPERATURE 6", "°C", Ui.Purple, S.Samples,
+        CardT6.Configure("T6 · TEMPERATURE", "°C", Ui.Purple, S.Samples,
             new ChartSeries { Name = "T6", Color = Ui.Purple, Fill = true, Selector = s => s.T6 });
         CardForce.Configure("FORCE", "N", Ui.Blue, S.Samples,
             new ChartSeries { Name = "Force", Color = Ui.Blue, Fill = true, Selector = s => s.Force });
