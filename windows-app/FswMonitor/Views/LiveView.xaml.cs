@@ -14,21 +14,27 @@ public sealed partial class LiveView : UserControl
     readonly AppState S = AppState.I;
     readonly ObservableCollection<DiscoveredDevice> _devices = new();
     readonly Dictionary<string, (Border chip, Ellipse dot)> _chips = new();
+    bool _settingSensitivity;
 
     public LiveView()
     {
         InitializeComponent();
+        _settingSensitivity = true;
+        TemperatureDeadbandBox.Value = Math.Clamp(S.Settings.TemperatureDeadbandC, 0, 50);
+        _settingSensitivity = false;
 
-        CardT1.Configure("TEMPERATURE 1", "°C", Ui.Orange, S.Samples,
+        CardT1.Configure("T1 · TEMPERATURE", "°C", Ui.Orange, S.Samples,
             new ChartSeries { Name = "T1", Color = Ui.Orange, Fill = true, Selector = s => s.T1 });
-        CardT2.Configure("TEMPERATURE 2", "°C", Ui.Pink, S.Samples,
+        CardT2.Configure("T2 · TEMPERATURE", "°C", Ui.Pink, S.Samples,
             new ChartSeries { Name = "T2", Color = Ui.Pink, Fill = true, Selector = s => s.T2 });
-        CardT3.Configure("TEMPERATURE 3", "°C", Ui.Teal, S.Samples,
+        CardT3.Configure("T3 · TEMPERATURE", "°C", Ui.Teal, S.Samples,
             new ChartSeries { Name = "T3", Color = Ui.Teal, Fill = true, Selector = s => s.T3 });
-        CardT4.Configure("TEMPERATURE 4", "°C", Ui.Green, S.Samples,
+        CardT4.Configure("T4 · TEMPERATURE", "°C", Ui.Green, S.Samples,
             new ChartSeries { Name = "T4", Color = Ui.Green, Fill = true, Selector = s => s.T4 });
-        CardT5.Configure("TEMPERATURE 5", "°C", Ui.Yellow, S.Samples,
+        CardT5.Configure("T5 · TEMPERATURE", "°C", Ui.Yellow, S.Samples,
             new ChartSeries { Name = "T5", Color = Ui.Yellow, Fill = true, Selector = s => s.T5 });
+        CardT6.Configure("T6 · TEMPERATURE", "°C", Ui.Purple, S.Samples,
+            new ChartSeries { Name = "T6", Color = Ui.Purple, Fill = true, Selector = s => s.T6 });
         CardForce.Configure("FORCE", "N", Ui.Blue, S.Samples,
             new ChartSeries { Name = "Force", Color = Ui.Blue, Fill = true, Selector = s => s.Force });
         CardVib.Configure("VIBRATION", "m/s²", Ui.Purple, S.Samples,
@@ -42,8 +48,9 @@ public sealed partial class LiveView : UserControl
         Overview.Series.Add(new ChartSeries { Name = "Temperature 3", Color = Ui.Teal, Selector = s => s.T3 });
         Overview.Series.Add(new ChartSeries { Name = "Temperature 4", Color = Ui.Green, Selector = s => s.T4 });
         Overview.Series.Add(new ChartSeries { Name = "Temperature 5", Color = Ui.Yellow, Selector = s => s.T5 });
+        Overview.Series.Add(new ChartSeries { Name = "Temperature 6", Color = Ui.Purple, Selector = s => s.T6 });
 
-        foreach (var (key, label) in new[] { ("ACC", "ACC"), ("LOAD", "LOAD"), ("T1", "T1"), ("T2", "T2"), ("T3", "T3"), ("T4", "T4"), ("T5", "T5") })
+        foreach (var (key, label) in new[] { ("ACC", "ACC"), ("LOAD", "LOAD"), ("T1", "T1"), ("T2", "T2"), ("T3", "T3"), ("T4", "T4"), ("T5", "T5"), ("T6", "T6") })
         {
             var dot = new Ellipse { Width = 7, Height = 7, Fill = Ui.Brush(Ui.Gray), VerticalAlignment = VerticalAlignment.Center };
             var chip = new Border
@@ -77,6 +84,12 @@ public sealed partial class LiveView : UserControl
         RefreshState();
     }
 
+    void OnTemperatureDeadbandChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
+    {
+        if (_settingSensitivity || !double.IsFinite(args.NewValue)) return;
+        S.SetTemperatureDeadband(args.NewValue);
+    }
+
     void OnReset()
     {
         CardT1.SetValue("—", " ");
@@ -84,6 +97,7 @@ public sealed partial class LiveView : UserControl
         CardT3.SetValue("—", " ");
         CardT4.SetValue("—", " ");
         CardT5.SetValue("—", " ");
+        CardT6.SetValue("—", " ");
         CardForce.SetValue("—", " ");
         CardVib.SetValue("—", " ");
         Overview.Refresh();
@@ -97,6 +111,7 @@ public sealed partial class LiveView : UserControl
         CardT3.SetValue(Ui.F(s.T3), $"Δ {Ui.Signed(s.DT3)} °C");
         CardT4.SetValue(Ui.F(s.T4), $"Δ {Ui.Signed(s.DT4)} °C");
         CardT5.SetValue(Ui.F(s.T5), $"Δ {Ui.Signed(s.DT5)} °C");
+        CardT6.SetValue(Ui.F(s.T6), $"Δ {Ui.Signed(s.DT6)} °C");
         CardForce.SetValue(Ui.F(s.Force), $"max {Ui.F(S.MaxForce)} N");
         CardVib.SetValue(Ui.F(s.Vib, 2), $"X {Ui.F(s.X, 2)} · Y {Ui.F(s.Y, 2)} · Z {Ui.F(s.Z, 2)}");
         Overview.Refresh();
@@ -154,6 +169,7 @@ public sealed partial class LiveView : UserControl
             if ((mask & Fsw.BitT3) == 0) missing.Add("thermocouple 3");
             if ((mask & Fsw.BitT4) == 0) missing.Add("thermocouple 4");
             if ((mask & Fsw.BitT5) == 0) missing.Add("thermocouple 5");
+            if ((mask & Fsw.BitT6) == 0) missing.Add("thermocouple 6");
             Banner.Severity = InfoBarSeverity.Warning;
             Banner.Title = "Sensor not ready";
             Banner.Message = string.Join(", ", missing) + ". Connect the accelerometer and load cell to start; thermocouples are optional.";

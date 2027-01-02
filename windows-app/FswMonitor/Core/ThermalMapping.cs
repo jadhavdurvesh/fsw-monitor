@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace FswMonitor.Core;
 
 /// <summary>
-/// Reconstructs an estimated 2D surface-temperature field from the five recorded thermocouples.
+/// Reconstructs an estimated 2D surface-temperature field from the six recorded thermocouples.
 /// Sensor coordinates are configurable per session; defaults are a documented cross layout.
 /// </summary>
 public static class ThermalMapping
@@ -28,11 +28,12 @@ public static class ThermalMapping
         public double Power { get; set; } = 2;
         public List<SensorPoint> Sensors { get; set; } = new()
         {
-            new() { Id = "T1", Channel = "temperature1_C", Xmm = 150, Ymm = 25 },
+            new() { Id = "T1", Channel = "temperature1_C", Xmm = 150, Ymm = 175 },
             new() { Id = "T2", Channel = "temperature2_C", Xmm = 275, Ymm = 100 },
-            new() { Id = "T3", Channel = "temperature3_C", Xmm = 150, Ymm = 175 },
+            new() { Id = "T3", Channel = "temperature3_C", Xmm = 150, Ymm = 25 },
             new() { Id = "T4", Channel = "temperature4_C", Xmm = 25, Ymm = 100 },
-            new() { Id = "T5", Channel = "temperature5_C", Xmm = 150, Ymm = 100 }
+            new() { Id = "T5", Channel = "temperature5_C", Xmm = 150, Ymm = 100 },
+            new() { Id = "T6", Channel = "temperature6_C", Xmm = 150, Ymm = 150 }
         };
     }
 
@@ -46,7 +47,7 @@ public static class ThermalMapping
         public int Columns { get; set; }
     }
 
-    public static Layout DefaultLayout() => new();
+    public static Layout DefaultLayout() => new() { FormatVersion = 2 };
 
     public static Layout LoadLayout()
     {
@@ -54,6 +55,23 @@ public static class ThermalMapping
         if (layout.Sensors == null || layout.Sensors.Count == 0) layout = DefaultLayout();
         layout.PlateLengthMm = Math.Max(1, layout.PlateLengthMm);
         layout.PlateWidthMm = Math.Max(1, layout.PlateWidthMm);
+
+        // Migrate saved v1 top-left coordinates to v2 bottom-left coordinates once.
+        if (layout.FormatVersion < 2)
+        {
+            foreach (var sensor in layout.Sensors)
+                sensor.Ymm = layout.PlateWidthMm - sensor.Ymm;
+            layout.FormatVersion = 2;
+        }
+
+        if (!layout.Sensors.Any(p => p.Id.Equals("T6", StringComparison.OrdinalIgnoreCase)))
+        {
+            var t6 = DefaultLayout().Sensors.First(p => p.Id == "T6");
+            t6.Xmm = layout.PlateLengthMm * 0.5;
+            t6.Ymm = layout.PlateWidthMm * 0.75;
+            layout.Sensors.Add(t6);
+        }
+        SaveLayout(layout);
         return layout;
     }
 
@@ -71,7 +89,7 @@ public static class ThermalMapping
         for (int x = 0; x < cols; x++)
         {
             double px = cols <= 1 ? 0 : x * layout.PlateLengthMm / (cols - 1);
-            double py = rows <= 1 ? 0 : y * layout.PlateWidthMm / (rows - 1);
+            double py = rows <= 1 ? 0 : layout.PlateWidthMm - y * layout.PlateWidthMm / (rows - 1);
             double weighted = 0, weights = 0;
             foreach (var item in points)
             {
@@ -100,7 +118,7 @@ public static class ThermalMapping
     static double Read(Sample s, string channel) => channel.ToLowerInvariant() switch
     {
         "temperature1_c" => s.T1, "temperature2_c" => s.T2, "temperature3_c" => s.T3,
-        "temperature4_c" => s.T4, "temperature5_c" => s.T5,
+        "temperature4_c" => s.T4, "temperature5_c" => s.T5, "temperature6_c" => s.T6,
         _ => s.Channels.TryGetValue(channel, out var v) ? v : double.NaN
     };
 }
@@ -123,7 +141,7 @@ public static class ThermalExport
         WriteGridCsv(Path.Combine(dir, "thermal_grid.csv"), frames, layout);
         File.WriteAllText(Path.Combine(dir, "playback.html"), BuildPlayback(frames, layout), new UTF8Encoding(true));
         File.WriteAllText(Path.Combine(dir, "README.txt"),
-            "Thermal data is interpolated from the five recorded surface thermocouples.\r\n" +
+            "Thermal data is interpolated from the six recorded surface thermocouples.\r\n" +
             "The default sensor coordinates are an example cross layout; edit layout.json to match the physical installation and regenerate from the source session CSV.\r\n" +
             "Interpolated cells are estimates, not direct measurements. Missing sensor readings remain unavailable.\r\n" +
             "frames.json stores every time frame; thermal_grid.csv stores the flattened grid per timestamp.\r\n" +
@@ -141,7 +159,7 @@ public static class ThermalExport
             double? value = f.GridC[y * f.Columns + x];
             string F(double v) => double.IsFinite(v) ? v.ToString("R", Inv) : "";
             string FV(double? v) => v.HasValue ? F(v.Value) : "";
-            w.WriteLine($"{f.Timestamp.ToString("o", Inv)},{F(f.ElapsedSeconds)},{y},{x},{F(x * layout.PlateLengthMm / (f.Columns - 1))},{F(y * layout.PlateWidthMm / (f.Rows - 1))},{FV(value)}");
+            w.WriteLine($"{f.Timestamp.ToString("o", Inv)},{F(f.ElapsedSeconds)},{y},{x},{F(x * layout.PlateLengthMm / (f.Columns - 1))},{F(layout.PlateWidthMm - y * layout.PlateWidthMm / (f.Rows - 1))},{FV(value)}");
         }
     }
 
@@ -171,7 +189,7 @@ const lo=vals.length?Math.min(...vals):0,hi=vals.length?Math.max(...vals):1;
 const palette=[[24,60,186],[8,169,196],[40,180,90],[242,213,60],[237,101,43],[199,25,38]];
 function color(v){let t=hi === lo ? 0.5 : (v-lo)/(hi-lo);t=Math.max(0,Math.min(1,t));let z=t*(palette.length-1),i=Math.min(palette.length-2,Math.floor(z)),a=z-i;return palette[i].map((n,k)=>Math.round(n+(palette[i+1][k]-n)*a));}
 function render(n){const f=frames[n];if(!f)return;const cellW=canvas.width/f.columns,cellH=canvas.height/f.rows;for(let y=0;y<f.rows;y++)for(let x=0;x<f.columns;x++){const v=f.gridC[y*f.columns+x];if(Number.isFinite(v)){const c=color(v);ctx.fillStyle='rgb('+c.join(',')+')';ctx.fillRect(x*cellW,y*cellH,Math.ceil(cellW),Math.ceil(cellH));}else{ctx.fillStyle='#30343a';ctx.fillRect(x*cellW,y*cellH,Math.ceil(cellW),Math.ceil(cellH));}}
-ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;data.frames[n].sensorValuesC.forEach((v,i)=>{const s=layoutSensors[i];if(!s)return;const x=s.xMm/data.plateLengthMm*canvas.width,y=s.yMm/data.plateWidthMm*canvas.height;ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fillStyle='#0b1825';ctx.fill();ctx.stroke();ctx.fillStyle='white';ctx.font='bold 14px Segoe UI';ctx.fillText(s.id,x+10,y-8);});
+ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;data.frames[n].sensorValuesC.forEach((v,i)=>{const s=layoutSensors[i];if(!s)return;const x=s.xMm/data.plateLengthMm*canvas.width,y=(1-s.yMm/data.plateWidthMm)*canvas.height;ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fillStyle='#0b1825';ctx.fill();ctx.stroke();ctx.fillStyle='white';ctx.font='bold 14px Segoe UI';ctx.fillText(s.id,x+10,y-8);});
 seek.value=n;info.textContent='Frame '+(n+1)+' / '+frames.length+' · '+f.elapsedSeconds.toFixed(2)+' s · '+new Date(f.timestamp).toLocaleString();}
 const layoutSensors=__SENSORS__;
 let index=0,timer=null;function tick(){index=(index+1)%frames.length;render(index);}

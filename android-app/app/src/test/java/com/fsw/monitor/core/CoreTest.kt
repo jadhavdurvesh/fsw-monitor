@@ -13,15 +13,16 @@ private fun near(a: Double, b: Double, tol: Double = 1e-6) = Math.abs(a - b) <= 
 
 class ProtocolTest {
     // bytes written by the REAL firmware structs (fsw_ble_protocol.h)
-    private val telem = hex("0101010240e201000020ce43000094410000c07f0000c07f00509a440000803e0000003f0000403f0000803f")
+    private val telem = hex("0101010240e201000020ce43000094410000c07f0000c07f00509a440000803e0000003f0000403f0000803f0000c07f0000c07f0000c07f0000c07f0000c07f0000c07f002019440000c840")
     private val status = hex("01010b01100e0000f7000103")
 
     @Test fun telemetryFromRealFirmwareStruct() {
-        assertEquals(44, telem.size)
+        assertEquals(76, telem.size)
         val t = Fsw.parseTelemetry(telem)!!
         assertEquals(1, t.running); assertEquals(513, t.seq); assertEquals(123456L, t.elapsedMs)
         assertEquals(412.25f, t.t1); assertEquals(18.5f, t.dt1)
         assertTrue(t.t2.isNaN() && t.dt2.isNaN())
+        assertEquals(612.5f, t.t6); assertEquals(6.25f, t.dt6)
         assertEquals(1234.5f, t.force); assertEquals(0.25f, t.x); assertEquals(0.5f, t.y); assertEquals(0.75f, t.z); assertEquals(1.0f, t.vib)
     }
 

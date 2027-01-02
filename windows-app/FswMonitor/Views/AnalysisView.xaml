@@ -3,8 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="using:FswMonitor.Controls"
              xmlns:core="using:FswMonitor.Core">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
-        <Grid Padding="28,4,28,32" RowSpacing="16">
+    <ScrollViewer HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
+        <Grid HorizontalAlignment="Stretch" Padding="28,4,28,32" RowSpacing="16">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -53,7 +53,7 @@
             <Grid Grid.Row="3" ColumnSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="380" />
+                    <ColumnDefinition Width="0.8*" MinWidth="300" />
                 </Grid.ColumnDefinitions>
                 <Border Style="{StaticResource CardStyle}">
                     <StackPanel Spacing="6">
@@ -145,15 +145,23 @@
                                Style="{StaticResource Secondary}" FontSize="12" />
                     <Grid ColumnSpacing="14">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <NumberBox x:Name="LimT1" Header="Max T1 (°C)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="10" ValueChanged="OnLimitChanged" />
                         <NumberBox x:Name="LimT2" Grid.Column="1" Header="Max T2 (°C)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="10" ValueChanged="OnLimitChanged" />
                         <NumberBox x:Name="LimT3" Grid.Column="2" Header="Max T3 (°C)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="10" ValueChanged="OnLimitChanged" />
                         <NumberBox x:Name="LimT4" Grid.Column="3" Header="Max T4 (°C)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="10" ValueChanged="OnLimitChanged" />
                         <NumberBox x:Name="LimT5" Grid.Column="4" Header="Max T5 (°C)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="10" ValueChanged="OnLimitChanged" />
-                        <NumberBox x:Name="LimForce" Grid.Column="5" Header="Max force (N)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="50" ValueChanged="OnLimitChanged" />
-                        <NumberBox x:Name="LimVib" Grid.Column="6" Header="Max vibration (m/s²)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="1" ValueChanged="OnLimitChanged" />
+                        <NumberBox x:Name="LimT6" Grid.Column="5" Header="Max T6 (°C)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="10" ValueChanged="OnLimitChanged" />
+                        <NumberBox x:Name="LimForce" Grid.Column="6" Header="Max force (N)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="50" ValueChanged="OnLimitChanged" />
+                        <NumberBox x:Name="LimVib" Grid.Column="7" Header="Max vibration (m/s²)" Minimum="0" SpinButtonPlacementMode="Compact" SmallChange="1" ValueChanged="OnLimitChanged" />
                     </Grid>
                 </StackPanel>
             </Border>

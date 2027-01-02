@@ -71,7 +71,7 @@
                     </StackPanel>
                 </Border>
             </Grid>
-            <ContentControl x:Name="PageHost" Grid.Column="1" />
+            <ContentControl x:Name="PageHost" Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
         </Grid>
     </Grid>
 </Window>

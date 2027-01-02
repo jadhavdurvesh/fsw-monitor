@@ -4,12 +4,13 @@
  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
   <StackPanel Padding="28,4,28,32" Spacing="16">
    <StackPanel><TextBlock Text="Thermal Map" Style="{StaticResource PageTitle}"/>
-    <TextBlock x:Name="Subtitle" Text="Surface temperature reconstruction from T1–T5" Style="{StaticResource Secondary}"/></StackPanel>
+    <TextBlock x:Name="Subtitle" Text="Surface temperature reconstruction from T1–T6" Style="{StaticResource Secondary}"/></StackPanel>
    <Border Style="{StaticResource CardStyle}">
     <StackPanel Spacing="12">
      <Grid><TextBlock Text="SURFACE TEMPERATURE · IDW INTERPOLATION" Style="{StaticResource CardTitle}"/>
       <TextBlock x:Name="RangeText" Grid.Column="1" HorizontalAlignment="Right" Style="{StaticResource Secondary}"/></Grid>
      <Border Background="#111820" CornerRadius="10" Padding="8"><Grid x:Name="MapGrid" Height="420" /></Border>
+     <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="(0, 0) · Origin" Style="{StaticResource Secondary}" FontSize="12"/><TextBlock Grid.Column="1" Text="X → right · Y ↑ up" Style="{StaticResource Secondary}" FontSize="12"/></Grid>
      <Grid><TextBlock Text="Cool" Style="{StaticResource Secondary}"/><TextBlock Text="Hot" HorizontalAlignment="Right" Style="{StaticResource Secondary}"/></Grid>
      <Slider x:Name="Timeline" Minimum="0" Maximum="0" ValueChanged="OnTimelineChanged"/>
      <Grid ColumnSpacing="12">
@@ -26,7 +27,7 @@
    <Border Style="{StaticResource CardStyle}">
     <StackPanel Spacing="10">
      <TextBlock Text="SENSOR LAYOUT &amp; DISTANCES" Style="{StaticResource CardTitle}"/>
-     <TextBlock Text="Set the plate dimensions and each thermocouple's X/Y position in millimetres. These are coordinates measured from the plate's top-left corner. Apply changes to rebuild every frame from the recorded samples; no new experiment is needed." TextWrapping="Wrap" Style="{StaticResource Secondary}" FontSize="12"/>
+     <TextBlock Text="Set the plate dimensions and each thermocouple's X/Y position in millimetres. Origin (0,0) is the plate's bottom-left corner; X increases to the right and Y increases upward. Enter all coordinates in millimetres. Apply changes to rebuild every frame from the recorded samples; no new experiment is needed." TextWrapping="Wrap" Style="{StaticResource Secondary}" FontSize="12"/>
      <Grid ColumnSpacing="12">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
       <NumberBox x:Name="PlateLengthBox" Header="Plate length (mm)" Minimum="1" Value="300" SpinButtonPlacementMode="Compact"/>
@@ -43,6 +44,7 @@
      <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="T3" VerticalAlignment="Center"/><NumberBox x:Name="T3X" Grid.Column="1" Minimum="0" SpinButtonPlacementMode="Compact"/><NumberBox x:Name="T3Y" Grid.Column="2" Minimum="0" SpinButtonPlacementMode="Compact"/></Grid>
      <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="T4" VerticalAlignment="Center"/><NumberBox x:Name="T4X" Grid.Column="1" Minimum="0" SpinButtonPlacementMode="Compact"/><NumberBox x:Name="T4Y" Grid.Column="2" Minimum="0" SpinButtonPlacementMode="Compact"/></Grid>
      <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="T5" VerticalAlignment="Center"/><NumberBox x:Name="T5X" Grid.Column="1" Minimum="0" SpinButtonPlacementMode="Compact"/><NumberBox x:Name="T5Y" Grid.Column="2" Minimum="0" SpinButtonPlacementMode="Compact"/></Grid>
+     <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="T6" VerticalAlignment="Center"/><NumberBox x:Name="T6X" Grid.Column="1" Minimum="0" SpinButtonPlacementMode="Compact"/><NumberBox x:Name="T6Y" Grid.Column="2" Minimum="0" SpinButtonPlacementMode="Compact"/></Grid>
      <StackPanel Orientation="Horizontal" Spacing="8">
       <Button Content="Apply layout &amp; recalculate" Style="{StaticResource AccentButtonStyle}" Click="OnApplyLayout"/>
       <Button Content="Restore example layout" Click="OnResetLayout"/>

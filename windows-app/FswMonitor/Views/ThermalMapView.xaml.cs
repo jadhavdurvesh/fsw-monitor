@@ -42,6 +42,7 @@ public sealed partial class ThermalMapView : UserControl
         SetSensorBoxes("T3", T3X, T3Y);
         SetSensorBoxes("T4", T4X, T4Y);
         SetSensorBoxes("T5", T5X, T5Y);
+        SetSensorBoxes("T6", T6X, T6Y);
     }
 
     void SetSensorBoxes(string id, NumberBox xBox, NumberBox yBox)
@@ -68,7 +69,8 @@ public sealed partial class ThermalMapView : UserControl
             ("T2", T2X.Value, T2Y.Value),
             ("T3", T3X.Value, T3Y.Value),
             ("T4", T4X.Value, T4Y.Value),
-            ("T5", T5X.Value, T5Y.Value)
+            ("T5", T5X.Value, T5Y.Value),
+            ("T6", T6X.Value, T6Y.Value)
         };
 
         foreach (var p in positions)
@@ -152,7 +154,7 @@ public sealed partial class ThermalMapView : UserControl
         {
             var marker = new Border { Background = new SolidColorBrush(Colors.Black), BorderBrush = new SolidColorBrush(Colors.White), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(14), Width = 28, Height = 28, Child = new TextBlock { Text = p.Id, Foreground = new SolidColorBrush(Colors.White), FontSize = 10, FontWeight = Microsoft.UI.Text.FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
             marker.HorizontalAlignment = HorizontalAlignment.Center; marker.VerticalAlignment = VerticalAlignment.Center;
-            Grid.SetRow(marker, Math.Clamp((int)Math.Round(p.Ymm / _layout.PlateWidthMm * (f.Rows - 1)), 0, f.Rows - 1));
+            Grid.SetRow(marker, Math.Clamp((int)Math.Round((1 - p.Ymm / _layout.PlateWidthMm) * (f.Rows - 1)), 0, f.Rows - 1));
             Grid.SetColumn(marker, Math.Clamp((int)Math.Round(p.Xmm / _layout.PlateLengthMm * (f.Columns - 1)), 0, f.Columns - 1));
             MapGrid.Children.Add(marker);
         }
